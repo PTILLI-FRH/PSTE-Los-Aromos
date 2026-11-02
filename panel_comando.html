@@ -164,51 +164,84 @@
 
             <h2 class="text-[10px] font-bold uppercase text-slate-500 mb-6 tracking-[0.3em] text-center">Panel de Estaciones de Trabajo</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Estaciones -->
-                <div id="card-1" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_01</span><i id="icon-1" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">El territorio habla</h3>
-                    <input type="text" id="input-1" onkeyup="checkCode(1, 'PREGUNTA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-2" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_02</span><i id="icon-2" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Red de actores</h3>
-                    <input type="text" id="input-2" onkeyup="checkCode(2, 'RED')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-3" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_03</span><i id="icon-3" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Evidencia crítica</h3>
-                    <input type="text" id="input-3" onkeyup="checkCode(3, 'EVIDENCIA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-4" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_04</span><i id="icon-4" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Articulación Teórica</h3>
-                    <input type="text" id="input-4" onkeyup="checkCode(4, 'TEORIA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-5" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_05</span><i id="icon-5" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Prototipo Social</h3>
-                    <input type="text" id="input-5" onkeyup="checkCode(5, 'PROPUESTA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-6" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_06</span><i id="icon-6" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Diálogo Común</h3>
-                    <input type="text" id="input-6" onkeyup="checkCode(6, 'DIALOGO')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
-                <div id="card-7" class="terminal-card p-4 rounded-xl border border-slate-700">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_07</span><i id="icon-7" class="fas fa-lock text-slate-600"></i></div>
-                    <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Rastro Personal</h3>
-                    <input type="text" id="input-7" onkeyup="checkCode(7, 'RASTRO')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
-                </div>
+           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Estación 1 -->
+    <div id="card-1" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_01</span><i id="icon-1" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">El territorio habla</h3>
+        <a href="estacion1.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-1" onkeyup="checkCode(1, 'PREGUNTA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
 
-                  <!-- BOTÓN FINAL -->
-                <div class="col-span-1 flex flex-col justify-center items-center p-2">
-                    <button id="btnFinal" onclick="revealSuccess()" class="w-full py-4 bg-slate-800 text-slate-600 font-bold rounded-xl cursor-not-allowed uppercase text-[10px] border border-slate-700" disabled>
-                        BLOQUEADO
-                    </button>
-                </div>
-            </div>
+    <!-- Estación 2 -->
+    <div id="card-2" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_02</span><i id="icon-2" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Red de actores</h3>
+        <a href="estacion2.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-2" onkeyup="checkCode(2, 'RED')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- Estación 3 -->
+    <div id="card-3" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_03</span><i id="icon-3" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Evidencia crítica</h3>
+        <a href="estacion3.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-3" onkeyup="checkCode(3, 'EVIDENCIA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- Estación 4 -->
+    <div id="card-4" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_04</span><i id="icon-4" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Articulación Teórica</h3>
+        <a href="estacion4.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-4" onkeyup="checkCode(4, 'TEORIA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- Estación 5 -->
+    <div id="card-5" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_05</span><i id="icon-5" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Prototipo Social</h3>
+        <a href="estacion5.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-5" onkeyup="checkCode(5, 'PROPUESTA')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- Estación 6 -->
+    <div id="card-6" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_06</span><i id="icon-6" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Diálogo Común</h3>
+        <a href="estacion6.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-6" onkeyup="checkCode(6, 'PUESTA EN COMUN')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- Estación 7 -->
+    <div id="card-7" class="terminal-card p-4 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-start mb-2"><span class="text-[9px] text-slate-500 uppercase">ST_07</span><i id="icon-7" class="fas fa-lock text-slate-600"></i></div>
+        <h3 class="text-[11px] font-bold text-white mb-2 uppercase">Rastro Personal</h3>
+        <a href="estacion7.html" target="_blank" class="block w-full text-center py-1 mb-2 bg-blue-950/60 hover:bg-blue-900 border border-blue-800 text-blue-400 text-[10px] rounded font-bold transition">
+            <i class="fas fa-external-link-alt mr-1"></i> ACCEDER AL DESAFÍO
+        </a>
+        <input type="text" id="input-7" onkeyup="checkCode(7, 'RASTRO')" class="code-input w-full p-2 text-center text-xs rounded" placeholder="CÓDIGO">
+    </div>
+
+    <!-- BOTÓN FINAL -->
+    <div class="col-span-1 flex flex-col justify-center items-center p-2">
+        <button id="btnFinal" onclick="revealSuccess()" class="w-full py-4 bg-slate-800 text-slate-600 font-bold rounded-xl cursor-not-allowed uppercase text-[10px] border border-slate-700" disabled>
+            BLOQUEADO
+        </button>
+    </div>
+</div>
         </section>
 
         <footer class="terminal-card rounded-b-2xl p-4 border-t-2 border-slate-800 flex justify-between items-center bg-slate-950">
