@@ -9,7 +9,7 @@
     <style>
         .hero-bg {
             background: linear-gradient(rgba(0, 55, 109, 0.8), rgba(15, 23, 42, 0.9)), 
-                        url('https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&q=80'); /* Imagen de contexto industrial/urbano */
+                        url('https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&q=80');
             background-size: cover;
             background-position: center;
         }
@@ -20,6 +20,11 @@
             0% { opacity: 1; }
             50% { opacity: 0.8; transform: translateX(1px); }
             100% { opacity: 1; }
+        }
+        /* Estilo unificado para hacer los botones del mapa completamente transparentes */
+        .map-pin {
+            background-color: transparent !important;
+            border: none !important;
         }
     </style>
 </head>
@@ -46,60 +51,146 @@
                     La base de datos de infraestructura comunitaria ha sufrido una desincronización crítica. Requerimos la intervención de los equipos de ingeniería de la UTN para recuperar los 7 nodos del informe extensionista.
                 </p>
                 <p class="text-amber-400 font-mono text-sm mb-4 animate-pulse">
-    ⚠️ ADVERTENCIA: Analizar el Registro Visual y los Informes de Nodo antes de proceder. La precisión es clave para la misión.
-</p>
+                    ⚠️ ADVERTENCIA: Analizar el Registro Visual y los Informes de Nodo antes de proceder. La precisión es clave para la misión.
+                </p>
                 <a href="./panel_comando.html" target="_blank" class="inline-flex items-center px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full transition-all transform hover:scale-105 shadow-lg group">
-    INICIAR OPERACIÓN TERRITORIO 
-    <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-</a>
+                    INICIAR OPERACIÓN TERRITORIO 
+                    <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                </a>
             </div>
         </div>
     </header>
-<section class="max-w-6xl mx-auto py-12 px-6">
-    <div class="bg-slate-900 p-2 rounded-3xl shadow-[0_0_50px_rgba(30,58,138,0.3)] border-4 border-slate-800">
-        
-        <div class="flex justify-between items-center px-6 py-3 bg-slate-800 rounded-t-2xl">
-            <div class="flex items-center gap-3">
-                <span class="flex h-3 w-3 rounded-full bg-red-500 animate-pulse"></span>
-                <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Sistema de Reconocimiento Georeferenciado</h2>
+
+    <section class="max-w-6xl mx-auto py-12 px-6">
+        <div class="bg-slate-900 p-2 rounded-3xl shadow-[0_0_50px_rgba(30,58,138,0.3)] border-4 border-slate-800">
+            
+            <div class="flex justify-between items-center px-6 py-3 bg-slate-800 rounded-t-2xl">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-3 w-3 rounded-full bg-red-500 animate-pulse"></span>
+                    <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Sistema de Reconocimiento Georeferenciado</h2>
+                </div>
+                <div class="flex gap-1">
+                    <div class="w-2 h-2 rounded-full bg-slate-600"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-600"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-600"></div>
+                </div>
             </div>
-            <div class="flex gap-1">
-                <div class="w-2 h-2 rounded-full bg-slate-600"></div>
-                <div class="w-2 h-2 rounded-full bg-slate-600"></div>
-                <div class="w-2 h-2 rounded-full bg-slate-600"></div>
+
+            <!-- MAPA INTERACTIVO - BARRIO LOS AROMOS -->
+            <div class="relative w-full bg-slate-950 rounded-xl overflow-hidden border border-slate-800 p-4 md:p-6 my-2 shadow-inner">
+                
+                <!-- Contenedor del mapa con la imagen de fondo de alta definición -->
+                <div class="relative w-full aspect-video rounded-2xl border border-sky-900/40 overflow-hidden flex items-center justify-center shadow-2xl">
+                    
+                    <!-- Imagen de fondo del barrio -->
+                    <img src="Foto4.png" alt="Mapa del Barrio Los Aromos" class="absolute inset-0 w-full h-full object-cover">
+                    
+                    <!-- Capa de oscurecimiento suave para contraste -->
+                    <div class="absolute inset-0 bg-slate-950/20 backdrop-blur-[0.5px] pointer-events-none"></div>
+
+                    <!-- MARCADORES INTERACTIVOS -->
+                    
+                    <!-- 1. Centro de Salud N°4 -->
+                    <button onclick="mostrarInfoSector('salud')" class="map-pin absolute top-[40%] left-[22%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Centro de Salud N°4">
+                        <span class="absolute -inset-2 rounded-full bg-emerald-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center shadow-[0_0_15px_rgba(52,211,153,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-hospital-user text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- 2. Escuela Primaria N°14 -->
+                    <button onclick="mostrarInfoSector('escuela')" class="map-pin absolute top-[30%] left-[36%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Escuela Primaria N°14">
+                        <span class="absolute -inset-2 rounded-full bg-sky-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-sky-400 text-sky-400 flex items-center justify-center shadow-[0_0_15px_rgba(56,189,248,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-school text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- 3. Red de Agua / Arroyo -->
+                    <button onclick="mostrarInfoSector('agua')" class="map-pin absolute top-[70%] right-[50%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Red de Agua">
+                        <span class="absolute -inset-2 rounded-full bg-amber-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-amber-400 text-amber-400 flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-faucet text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- 4. Centro Comunitario / Sociedad de Fomento -->
+                    <button onclick="mostrarInfoSector('comunitario')" class="map-pin absolute top-[80%] left-[90%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Centro Comunitario">
+                        <span class="absolute -inset-2 rounded-full bg-indigo-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-indigo-400 text-indigo-400 flex items-center justify-center shadow-[0_0_15px_rgba(129,140,248,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- 5. Poste de Tensión y Suministro Eléctrico -->
+                    <button onclick="mostrarInfoSector('cableado')" class="map-pin absolute top-[70%] right-[75%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Poste de Tensión">
+                        <span class="absolute -inset-2 rounded-full bg-orange-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-orange-400 text-orange-400 flex items-center justify-center shadow-[0_0_15px_rgba(251,146,60,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-bolt text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- 6. Polo Industrial / Industria Contaminante -->
+                    <button onclick="mostrarInfoSector('industria')" class="map-pin absolute top-[18%] right-[18%] group -translate-x-1/2 -translate-y-1/2 focus:outline-none z-20" title="Polo Industrial Contaminante">
+                        <span class="absolute -inset-2 rounded-full bg-red-500/40 animate-ping"></span>
+                        <div class="relative w-10 h-10 rounded-full bg-slate-900/10 border-2 border-red-500 text-red-400 flex items-center justify-center shadow-[0_0_15px_rgba(239,68,68,0.8)] group-hover:scale-110 transition-transform">
+                            <i class="fas fa-industry text-sm"></i>
+                        </div>
+                    </button>
+
+                    <!-- TARJETA DE INFORMACIÓN FLOTANTE (CON CONTENEDOR DE IMAGEN INTEGRADO) -->
+                    <div id="sectorInfoCard" class="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-slate-900/95 border border-sky-500/40 p-4 rounded-2xl shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-none z-30 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span id="cardBadge" class="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">
+                                SECTOR SELECCIONADO
+                            </span>
+                            <button onclick="cerrarInfoSector()" class="text-slate-400 hover:text-white text-xs p-1">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Imagen dentro de la tarjeta -->
+                        <div id="cardImageContainer" class="w-full h-32 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 hidden">
+                            <img id="cardImage" src="" alt="Evidencia del sector" class="w-full h-full object-cover">
+                        </div>
+
+                        <div>
+                            <h4 id="cardTitle" class="text-sm font-bold text-white mb-1">Cargando sector...</h4>
+                            <p id="cardDesc" class="text-xs text-slate-300 leading-relaxed">
+                                Haz clic en cualquier punto del mapa para explorar el territorio.
+                            </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 text-right">
+                            <span id="cardStatus" class="text-[10px] text-emerald-400 font-mono uppercase">ESTADO: ONLINE</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 p-3 rounded-b-2xl text-center">
+                <p class="text-[11px] text-blue-400 font-mono uppercase tracking-widest">
+                    Identifique los puntos críticos en el Barrio Los Aromos para recolectar información, resolver los desafíos y obtener las credenciales de acceso.
+                </p>
             </div>
         </div>
+    </section>
 
-        <div style="width: 100%;" class="overflow-hidden">
-            <div style="position: relative; padding-bottom: 56.25%; padding-top: 0; height: 0;">
-                <iframe title="Los Aromos" frameborder="0" width="1200" height="675" 
-                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
-                    src="https://view.genially.com/69d570f8cd11f04f5f7814d0" 
-                    type="text/html" allowscriptaccess="always" allowfullscreen="true" 
-                    scrolling="yes" allownetworking="all">
-                </iframe> 
-            </div> 
+    <section class="max-w-6xl mx-auto pt-12 px-0"> 
+        <div class="mb-6 border-l-4 border-blue-600 pl-4"> 
+            <div class="border-b border-slate-200 pb-2">
+                <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
+                    Áreas de intervención prioritaria
+                </h2>
+                <p class="text-sm text-slate-500 italic mt-1">
+                   Recursos para identificar tensiones y conflictos en el territorio
+                </p>
+            </div>
         </div>
+    </section>
 
-        <div class="bg-slate-800/50 p-3 rounded-b-2xl text-center">
-            <p class="text-[11px] text-blue-400 font-mono uppercase tracking-widest">
-                Identifique los puntos críticos en el Barrio Los Aromos para recolectar información, resolver los desafíos y obtener las credenciales de acceso.
-            </p>
-        </div>
-    </div>
-<section class="max-w-6xl mx-auto pt-12 px-0"> <div class="mb-6 border-l-4 border-blue-600 pl-4"> <div class="border-b border-slate-200 pb-2">
-            <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
-                Áreas de intervención prioritaria
-            </h2>
-            <p class="text-sm text-slate-500 italic mt-1">
-               Recursos para identificar tensiones y conflictos en el territorio
-            </p>
-        </div>
-    </div>
-</section>
-
-<main class="max-w-6xl mx-auto pt-2 pb-8 px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-        
+    <main class="max-w-6xl mx-auto pt-2 pb-8 px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-emerald-500">
             <i class="fas fa-hospital-user text-emerald-500 text-3xl mb-4"></i>
             <h3 class="font-bold text-slate-800 mb-2">Centro de Salud N°4</h3>
@@ -112,27 +203,26 @@
             <p class="text-xs text-slate-500">Aviso: El nodo de conectividad escolar está fuera de servicio. Los registros de alumnos están fragmentados.</p>
         </div>
 
-<div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-orange-500">
-    <i class="fas fa-faucet text-orange-500 text-3xl mb-4"></i>
-    <h3 class="font-bold text-slate-800 mb-2">Red de Agua</h3>
-    <p class="text-xs text-slate-500">Estado: Obra de extensión paralizada. Se requiere validación técnica de los planos territoriales.</p>
-</div>
-
-    </main>
-<section class="max-w-6xl mx-auto pt-4 px-6">
-    <div class="mb-8 border-l-4 border-blue-600 pl-4"> 
-        <div class="border-b border-slate-200 pb-3">
-            <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
-                Repositorio documental
-            </h2>
-            <p class="text-sm text-slate-500 italic mt-1">
-                Evidencias para la reflexión técnica y social
-            </p>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-orange-500">
+            <i class="fas fa-faucet text-orange-500 text-3xl mb-4"></i>
+            <h3 class="font-bold text-slate-800 mb-2">Red de Agua</h3>
+            <p class="text-xs text-slate-500">Estado: Obra de extensión paralizada. Se requiere validación técnica de los planos territoriales.</p>
         </div>
-    </div>
+    </main>
+
+    <section class="max-w-6xl mx-auto pt-4 px-6">
+        <div class="mb-8 border-l-4 border-blue-600 pl-4"> 
+            <div class="border-b border-slate-200 pb-3">
+                <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
+                    Repositorio documental
+                </h2>
+                <p class="text-sm text-slate-500 italic mt-1">
+                    Evidencias para la reflexión técnica y social
+                </p>
+            </div>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            
             <div class="group relative overflow-hidden rounded-xl bg-white shadow-md">
                 <div class="aspect-video bg-slate-200">
                     <img src="Foto15.png" alt="Barrio" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
@@ -162,107 +252,207 @@
                     <p class="text-xs text-slate-600 mt-1">Punto de encuentro vecinal: centro de gestión de reclamos por servicios públicos.</p>
                 </div>
             </div>
-
         </div>
-<section class="max-w-6xl mx-auto pt-12 px-0">
-    <div class="mb-4 border-l-4 border-blue-600 pl-4"> 
-        <div class="border-b border-slate-200 pb-3">
-            <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
-                Registro Visual 
-            </h2>
-            <p class="text-sm text-slate-500 italic mt-1">
-                Imágenes para el análisis territorial
+    </section>
+
+    <section class="max-w-6xl mx-auto pt-12 px-0">
+        <div class="mb-4 border-l-4 border-blue-600 pl-4"> 
+            <div class="border-b border-slate-200 pb-3">
+                <h2 class="text-xl font-bold text-slate-800 tracking-tighter leading-tight">
+                    Registro Visual 
+                </h2>
+                <p class="text-sm text-slate-500 italic mt-1">
+                    Imágenes para el análisis territorial
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto py-4 px-6">
+        <div class="relative overflow-hidden rounded-3xl bg-slate-950 shadow-2xl" style="height: 600px;">
+            <div id="sliderContenedor" class="flex h-full transition-transform duration-500 ease-out" style="width: 1100%;">
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto1.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto2.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto3.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto5.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto6.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto7.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto8.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto9.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto10.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto11.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+                <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
+                    <img src="foto13.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
+                </div>
+            </div>
+
+            <button onclick="moverAtras()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full backdrop-blur-md z-30 flex items-center justify-center border border-white/20">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button onclick="moverAdelante()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full backdrop-blur-md z-30 flex items-center justify-center border border-white/20">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-1 rounded-full text-[10px] font-mono z-30">
+                FOTO <span id="numActual">1</span> / 11
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-50 text-slate-700 py-6 border-t border-slate-200 shadow-inner mt-12 rounded-t-[40px]">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h3 class="font-bold text-slate-900 text-base mb-3">
+                UTN Regional Haedo | Cátedra Ingeniería y Sociedad
+            </h3>
+            <p class="text-slate-600 text-xs mb-4 max-w-2xl mx-auto">
+                Proyecto de Extensión y Relevamiento Territorial: "Los Aromos"
             </p>
+            <hr class="border-slate-200 w-24 mx-auto mb-4">
+            <div class="inline-flex items-center gap-3 px-6 py-3 bg-white rounded-full text-sm text-slate-500 border border-slate-200 shadow-sm hover:border-blue-200 transition-colors">
+                <img src="logo-gemini.png" alt="Logo Gemini AI" class="w-7 h-7 object-contain">
+                <span class="text-slate-600">Diseño co-creado con</span>
+                <span class="font-bold bg-gradient-to-r from-[#4285F4] via-[#9B72F3] to-[#FF8955] bg-clip-text text-transparent">Gemini AI</span>
+            </div>
         </div>
-    </div>
+    </footer>
 
-<section class="max-w-6xl mx-auto py-4 px-6">
-    <div class="relative overflow-hidden rounded-3xl bg-slate-950 shadow-2xl" style="height: 600px;">
-        
-        <div id="sliderContenedor" class="flex h-full transition-transform duration-500 ease-out" style="width: 1100%;">
+    <!-- LÓGICA DEL MAPA Y LAS TARJETAS CON IMÁGENES -->
+    <script>
+        const sectoresInfo = {
+            salud: {
+                titulo: "Centro de Salud N°4",
+                badge: "SECTOR 01 - SANITARIO",
+                badgeColor: "text-emerald-400 border-emerald-800 bg-emerald-950",
+                desc: "Se registran aumentos en atenciones por cuadros bronquiales en infantes. Faltan insumos y la cadena de frío de vacunas sufre por la inestabilidad eléctrica.",
+                status: "SITUACIÓN CRÍTICA",
+                imagen: "Foto17.png"
+            },
+            escuela: {
+                titulo: "Escuela Primaria N°14",
+                badge: "SECTOR 02 - EDUCATIVO",
+                badgeColor: "text-sky-400 border-sky-800 bg-sky-950",
+                desc: "Sufre un alto porcentaje de ausentismo en días de lluvia por el anegamiento de los caminos de acceso y la acumulación de barro.",
+                status: "ACCESO LIMITADO",
+                imagen: "Foto18.png"
+            },
+            agua: {
+                titulo: "Red de Agua e Infraestructura Hídrica",
+                badge: "SECTOR 03 - AMBIENTAL",
+                badgeColor: "text-amber-400 border-amber-800 bg-amber-950",
+                desc: "Obra de extensión paralizada. Acumulación de residuos en las veras del arroyo y zanjas sin drenaje adecuado.",
+                status: "OBRA PARALIZADA",
+                imagen: "Foto10.png"
+            },
+            comunitario: {
+                titulo: "Centro Comunitario / Sociedad de Fomento",
+                badge: "SECTOR 04 - SOCIAL",
+                badgeColor: "text-indigo-400 border-indigo-800 bg-indigo-950",
+                desc: "Punto neurálgico de organización vecinal junto al mural comunitario. Espacio central de articulación y recepción de reclamos.",
+                status: "NODO OPERATIVO",
+                imagen: "Foto5.png"
+            },
+            cableado: {
+                titulo: "Poste de Tensión y Suministro Eléctrico",
+                badge: "SECTOR 05 - INFRAESTRUCTURA",
+                badgeColor: "text-orange-400 border-orange-800 bg-orange-950",
+                desc: "Maraña de conexiones precarias en el poste de tensión principal del Sector Norte, generando cortes intermitentes y riesgo operativo.",
+                status: "RIESGO ELÉCTRICO",
+                imagen: "Foto2.png"
+            },
+            industria: {
+                titulo: "Polo Industrial y Emisiones",
+                badge: "SECTOR 06 - INDUSTRIAL / AMBIENTAL",
+                badgeColor: "text-red-400 border-red-800 bg-red-950",
+                desc: "Planta industrial lindera al barrio con chimeneas activas. Los vecinos denuncian emisiones gaseosas continuas y efluentes que impactan en la calidad del aire y la cuenca.",
+                status: "FOCO DE CONTAMINACIÓN",
+                imagen: "Foto7.png"
+            }
+        };
+
+        function mostrarInfoSector(key) {
+            const info = sectoresInfo[key];
+            if (!info) return;
+
+            const card = document.getElementById('sectorInfoCard');
+            const title = document.getElementById('cardTitle');
+            const desc = document.getElementById('cardDesc');
+            const badge = document.getElementById('cardBadge');
+            const status = document.getElementById('cardStatus');
+            const imgContainer = document.getElementById('cardImageContainer');
+            const cardImg = document.getElementById('cardImage');
+
+            title.innerText = info.titulo;
+            desc.innerText = info.desc;
+            badge.innerText = info.badge;
+            badge.className = `text-[9px] font-bold uppercase px-2 py-0.5 rounded border ${info.badgeColor}`;
+            status.innerText = `ESTADO: ${info.status}`;
+
+            if (info.imagen && imgContainer && cardImg) {
+                cardImg.src = info.imagen;
+                imgContainer.classList.remove('hidden');
+            } else if (imgContainer) {
+                imgContainer.classList.add('hidden');
+            }
+
+            card.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            card.classList.add('opacity-100', 'translate-y-0');
+        }
+
+        function cerrarInfoSector() {
+            const card = document.getElementById('sectorInfoCard');
+            card.classList.remove('opacity-100', 'translate-y-0');
+            card.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+        }
+    </script>
+
+    <!-- SCRIPT DEL SLIDER DE FOTOS -->
+    <script>
+        let posicionActual = 0;
+        const totalFotos = 11;
+
+        function actualizarVista() {
+            const contenedor = document.getElementById('sliderContenedor');
+            const visorNumero = document.getElementById('numActual');
             
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto1.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto2.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto3.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto5.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto6.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto7.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto8.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto9.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto10.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto11.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-            <div style="width: calc(100% / 11);" class="h-full flex-shrink-0 flex items-center justify-center bg-slate-950">
-                <img src="Foto13.png" class="block max-w-full max-h-full w-auto h-auto object-contain mx-auto">
-            </div>
-
-        </div>
-
-        <button onclick="moverAtras()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full backdrop-blur-md z-30 flex items-center justify-center border border-white/20">
-            <i class="fas fa-chevron-left"></i>
-        </button>
-        <button onclick="moverAdelante()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full backdrop-blur-md z-30 flex items-center justify-center border border-white/20">
-            <i class="fas fa-chevron-right"></i>
-        </button>
-
-        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/80 text-white px-4 py-1 rounded-full text-[10px] font-mono z-30">
-            FOTO <span id="numActual">1</span> / 11
-        </div>
-    </div>
-</section>
-
-    </div>
-    </div>
-</footer>
-
-<script>
-    // ÚNICA DEFINICIÓN DE VARIABLES Y FUNCIONES
-    let posicionActual = 0;
-    const totalFotos = 11;
-
-    function actualizarVista() {
-        const contenedor = document.getElementById('sliderContenedor');
-        const visorNumero = document.getElementById('numActual');
-        
-        if (contenedor) {
-            // El salto exacto es 100 / 11 = 9.0909% por foto
-            let desplazamiento = posicionActual * (100 / totalFotos);
-            contenedor.style.transform = `translateX(-${desplazamiento}%)`;
+            if (contenedor) {
+                let desplazamiento = posicionActual * (100 / totalFotos);
+                contenedor.style.transform = `translateX(-${desplazamiento}%)`;
+            }
+            if (visorNumero) {
+                visorNumero.innerText = posicionActual + 1;
+            }
         }
-        if (visorNumero) {
-            visorNumero.innerText = posicionActual + 1;
+
+        function moverAdelante() {
+            posicionActual = (posicionActual + 1) % totalFotos;
+            actualizarVista();
         }
-    }
 
-    function moverAdelante() {
-        posicionActual = (posicionActual + 1) % totalFotos;
-        actualizarVista();
-    }
-
-    function moverAtras() {
-        posicionActual = (posicionActual - 1 + totalFotos) % totalFotos;
-        actualizarVista();
-    }
-</script>
+        function moverAtras() {
+            posicionActual = (posicionActual - 1 + totalFotos) % totalFotos;
+            actualizarVista();
+        }
+    </script>
 
 </body>
 </html>
