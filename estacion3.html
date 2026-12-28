@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación 3: Lectura Crítica | Barrio Los Aromos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        term: {
+                            bg: '#020617',
+                            panel: '#0f172a',
+                            card: '#0b1120',
+                            border: '#1e293b',
+                            accent: '#38bdf8',
+                            accentDark: '#0284c7',
+                            text: '#e2e8f0',
+                            muted: '#94a3b8'
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 32px 32px, 32px 32px;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .terminal-panel {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 0 25px rgba(2, 6, 23, 0.8), inset 0 1px 0 rgba(56, 189, 248, 0.1);
+        }
+        .terminal-glow { box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
+        .progress-glow { box-shadow: 0 0 12px rgba(56, 189, 248, 0.55); }
+        @keyframes pulse-success { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .animate-success { animation: pulse-success 0.35s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen selection:bg-term-accent/30 selection:text-term-accent">
+
+    <header class="bg-term-bg/90 backdrop-blur-md border-b border-term-accent/30 py-4 px-4 sm:px-8 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-term-accent/10 border border-term-accent/50 text-term-accent w-11 h-11 rounded-lg flex items-center justify-center font-mono text-xl terminal-glow">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <div>
+                    <span class="block text-[11px] font-mono tracking-widest uppercase text-term-accent/80">
+                        // OPERACIÓN TERRITORIO · BARRIO LOS AROMOS
+                    </span>
+                    <h1 class="text-lg sm:text-xl font-bold font-mono text-slate-100 leading-tight">
+                        ESTACIÓN_03: <span class="text-term-accent">LECTURA_CRÍTICA</span>
+                    </h1>
+                </div>
+            </div>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-term-accent px-3.5 py-1.5 rounded-lg border border-term-accent/40 transition text-xs font-mono tracking-wide">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span id="soundLabel">AUDIO: ON</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full p-4 sm:p-6 flex-grow flex flex-col justify-center">
+        <div class="terminal-panel rounded-xl p-4 mb-6">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+                <span id="stageBadge" class="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-term-accent bg-term-accent/10 border border-term-accent/30 px-2.5 py-1 rounded">
+                    FASE_01: DETECTIVE_DE_FUENTES
+                </span>
+                <span id="scoreText" class="text-xs font-mono font-semibold text-slate-300">
+                    PROGRESO: 0%
+                </span>
+            </div>
+            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-500 to-cyan-300 h-full w-0 transition-all duration-500 ease-out progress-glow"></div>
+            </div>
+        </div>
+
+        <section id="stage1" class="space-y-5">
+            <div class="terminal-panel p-5 rounded-xl border-l-4 border-l-term-accent">
+                <h2 class="text-base sm:text-lg font-mono font-bold text-slate-100 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-filter text-term-accent"></i>
+                    <span>DESAFÍO 1: Expedientes de Lectura Crítica (4 Registros)</span>
+                </h2>
+                <p class="text-sm text-slate-400">
+                    Contrastá fuentes científicas, piezas públicas, redes sociales y avisos comerciales antes de pasar a la Fase 2.
+                </p>
+            </div>
+
+            <div id="cardDeck" class="terminal-panel rounded-xl p-6 sm:p-8 text-center flex flex-col items-center justify-between min-h-[290px] transition-colors duration-300">
+                <div class="w-full flex justify-between items-center text-xs font-mono text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
+                    <span id="cardCounter">REGISTRO 1 / 4</span>
+                    <span id="categoryHint" class="uppercase tracking-wider text-term-accent bg-term-accent/10 px-2.5 py-0.5 rounded border border-term-accent/25">
+                        ANÁLISIS CRÍTICO
+                    </span>
+                </div>
+
+                <div class="my-auto py-4 px-2 max-w-2xl w-full">
+                    <div class="text-term-accent/80 text-3xl mb-4">
+                        <i class="fa-regular fa-newspaper"></i>
+                    </div>
+                    <p id="statementText" class="text-base sm:text-lg font-semibold text-slate-100 leading-relaxed"></p>
+                    <p id="statementContext" class="text-xs sm:text-sm font-mono text-slate-400 mt-3"></p>
+
+                    <div id="comparativePanel" class="hidden mt-5 text-left space-y-4">
+                        <div id="comparativeDocsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <div id="mediaPreviewBox" class="hidden bg-slate-950/80 border border-slate-800 rounded-lg p-3 space-y-2"></div>
+
+                        <div id="step1Box" class="bg-slate-950/70 border border-slate-800 rounded-lg p-4 space-y-3">
+                            <div id="step1Title" class="text-xs font-mono text-term-accent font-bold"></div>
+                            <p id="step1Question" class="text-xs sm:text-sm text-slate-300"></p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button id="assignA" onclick="evaluateSourceAssignment('A')" class="text-left p-3 rounded-lg border border-slate-700 bg-slate-900/80 hover:border-term-accent text-xs font-mono text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"></button>
+                                <button id="assignB" onclick="evaluateSourceAssignment('B')" class="text-left p-3 rounded-lg border border-slate-700 bg-slate-900/80 hover:border-term-accent text-xs font-mono text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"></button>
+                            </div>
+                            <p id="step1Msg" class="hidden text-xs font-mono"></p>
+                        </div>
+
+                        <div id="step2Box" class="hidden bg-slate-950/80 border border-term-accent/40 rounded-lg p-4 space-y-3">
+                            <div id="step2Title" class="text-xs font-mono text-term-accent font-bold"></div>
+                            <p id="biasQuestionText" class="text-xs sm:text-sm font-semibold text-slate-100"></p>
+                            <div id="biasOptionsList" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedbackBanner" class="hidden terminal-panel p-5 rounded-xl border-2 border-term-accent/50 space-y-3.5 animate-success">
+                <div class="flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base" id="feedbackTitle"></div>
+                <p id="feedbackExplanation" class="text-sm text-slate-300 leading-relaxed"></p>
+                <button id="nextCardBtn" onclick="nextCard()" class="w-full bg-term-accent hover:bg-sky-300 text-slate-950 font-mono font-bold py-2.5 px-4 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <span id="nextCardLabel">Siguiente Expediente</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <section id="stage2" class="hidden space-y-5">
+            <div class="terminal-panel p-5 rounded-xl border-l-4 border-l-term-accent">
+                <h2 class="text-base sm:text-lg font-mono font-bold text-slate-100 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-brain text-term-accent"></i>
+                    <span>DESAFÍO 2: Glosario de Herramientas Críticas</span>
+                </h2>
+                <p class="text-sm text-slate-400">
+                    Demostrá tu comprensión de los conceptos clave para detectar y combatir la desinformación socioambiental.
+                </p>
+            </div>
+            <div id="quizContainer" class="terminal-panel p-6 sm:p-8 rounded-xl space-y-4"></div>
+            <div id="quizFeedbackBanner" class="hidden terminal-panel p-5 rounded-xl border-2 border-term-accent/50 space-y-3.5 animate-success">
+                <div class="flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base" id="quizFeedbackTitle"></div>
+                <p id="quizFeedbackExplanation" class="text-sm text-slate-300 leading-relaxed"></p>
+                <button id="nextQuizBtn" onclick="advanceQuiz()" class="w-full bg-term-accent hover:bg-sky-300 text-slate-950 font-mono font-bold py-2.5 px-4 rounded-lg text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <span id="nextQuizBtnLabel">Siguiente Pregunta</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-4 text-[11px] font-mono text-slate-500 border-t border-slate-900">
+        OPERACIÓN TERRITORIO · BARRIO LOS AROMOS · UTN FRH — ESTACIÓN 03
+    </footer>
+
+    <div id="victoryModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="terminal-panel max-w-md w-full rounded-2xl p-6 sm:p-8 text-center border-2 border-term-accent terminal-glow animate-success">
+            <div class="w-16 h-16 bg-term-accent/15 border border-term-accent text-term-accent rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="block text-[11px] font-mono tracking-widest uppercase text-term-accent mb-1">// ACCESO VERIFICADO</span>
+            <h2 class="text-2xl font-bold font-mono text-slate-100 mb-2">ESTACIÓN COMPLETADA</h2>
+            <p class="text-sm text-slate-400 mb-6">
+                Superaste la Estación 3 demostrando lectura crítica y validación de fuentes socioambientales.
+            </p>
+            <div class="bg-slate-950 border border-term-accent/50 rounded-xl p-5 mb-6">
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">TOKEN DE DESBLOQUEO</span>
+                <div class="text-3xl sm:text-4xl font-extrabold text-term-accent tracking-[0.2em] my-2 font-mono select-all" id="secretCode">EVIDENCIA</div>
+                <button onclick="copySecretCode()" id="copyBtn" class="mt-3 text-xs font-mono bg-slate-900 hover:bg-slate-800 text-term-accent border border-term-accent/40 py-2 px-4 rounded-lg transition flex items-center gap-2 mx-auto">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar token</span>
+                </button>
+            </div>
+            <button onclick="resetGame()" class="w-full bg-term-accent hover:bg-sky-300 text-slate-950 font-mono font-bold py-3 px-6 rounded-lg transition flex items-center justify-center gap-2 text-sm">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>REINICIAR ESTACIÓN</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.06);
+                    osc.start(now); osc.stop(now + 0.06);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.setValueAtTime(140, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.24);
+                    osc.start(now); osc.stop(now + 0.24);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain); noteGain.connect(audioCtx.destination);
+                        noteOsc.type = 'sine';
+                        noteOsc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        noteGain.gain.setValueAtTime(0.14, now + idx * 0.11);
+                        noteGain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.11 + 0.3);
+                        noteOsc.start(now + idx * 0.11); noteOsc.stop(now + idx * 0.11 + 0.3);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            icon.className = audioEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+            label.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+            if (audioEnabled) playSound('click');
+        }
+
+        const resourceCase1 = {
+            id: "case-los-aromos-2025",
+            correctStep1: "A",
+            docs: [
+                { tag: "DOC_A · ARTÍCULO CIENTÍFICO", title: "Revista de Estudios Ambientales", meta: "recursos/material de campo", url: "recursos/articulo_los_aromos.pdf", borderClass: "border-term-accent/45 hover:border-term-accent text-term-accent" },
+                { tag: "DOC_B · DIARIO LOCAL", title: "El Observador de Los Aromos", meta: "recursos/material de campo", url: "recursos/observador_los_aromos.pdf", borderClass: "border-orange-400/50 hover:border-orange-300 text-orange-400" }
+            ],
+            step1Title: "PASO 1/2 · ASIGNACIÓN DE CREDIBILIDAD",
+            step1Question: "Seleccioná la asignación correcta tras revisar ambos PDFs:",
+            step1Options: {
+                A: { label: "DOC_A = Confiable", sub: "DOC_B = Sesgo editorial", color: "text-emerald-400" },
+                B: { label: "DOC_B = Confiable", sub: "DOC_A = Sesgo editorial", color: "text-yellow-400" }
+            },
+            step1OkMsg: "// OK: Doc A conserva límites metodológicos; Doc B amplifica el titular.",
+            step1ErrMsg: "// Revisá ambos PDFs: compará el apartado de Discusión del artículo con el titular del diario.",
+            step2Title: "PASO 2/2 · IDENTIFICACIÓN DEL SESGO",
+            question: "¿Cuál es el sesgo principal presente en la nota de El Observador de Los Aromos?",
+            options: [
+                { text: "Salto de correlación a causalidad, omisión de variables confusoras y apelación a la autoridad institucional.", isCorrect: true },
+                { text: "Información inconsistente.  Hay un error aritmético en los datos: la nota afirma que PM2,5 subió de 34 a 40 µg/m³.", isCorrect: false },
+                { text: "Ausencia total de mención al CONICET, al Ministerio de Ambiente o a los autores. No hay evidencia de responsable científico.", isCorrect: false }
+            ],
+            explanation: "El artículo científico aclara límites observacionales; el diario toma los mismos datos (40 a 34 µg/m³) y los presenta como certeza celebratoria."
+        };
+
+        const resourceCase2 = {
+            id: "case-agua-los-aromos-2025",
+            correctStep1: "A",
+            docs: [
+                { tag: "PIEZA_1 · INFORME", title: "Informe de Análisis IA-2547/25", meta: "Sin firma · Muestra M-11876", url: "recursos/informe_sin_firma.png", borderClass: "border-orange-400/50 hover:border-orange-300 text-orange-300" },
+                { tag: "PIEZA_2 · COMUNICADO", title: "Centro Comunitario Los Aromos", meta: "19/12/2025 · Pide verificación", url: "recursos/comunicado_vecinal.png", borderClass: "border-emerald-400/50 hover:border-green-300 text-emerald-300" },
+                { tag: "PIEZA_3 · CADENA", title: "WhatsApp Reenviado (58 mg/L)", meta: "Anónimo · Alta alarma", url: "recursos/whatsapp_1.png", borderClass: "border-rose-400/50 hover:border-rose-300 text-rose-300" },
+                { tag: "PIEZA_4 · HILO VECINAL", title: "Debate en Vecinos de Los Aromos", meta: "Rumores y pedidos de auditoría", url: "recursos/whatsapp_2.png", borderClass: "border-term-accent/50 hover:border-term-accent text-term-accent" }
+            ],
+            step1Title: "PASO 1/2 · TRIAGE DE FUENTES Y AMPLIFICACIÓN",
+            step1Question: "¿Qué combinación refleja mejor el rol de cada pieza en el expediente?",
+            step1Options: {
+                A: { label: "Mayor cautela: Comunicado · Cadena alarmista: WhatsApp 1", sub: "El informe sin firma queda como evidencia parcial no auditada.", color: "text-rise-400" },
+                B: { label: "Mayor cautela: Informe IA-2547/25 · Cadena: Comunicado", sub: "Asume validez plena sin firma ni trazabilidad.", color: "text-green-400" }
+            },
+            step1OkMsg: "// OK: El Comunicado asume límites sin validar rumores; WhatsApp 1 amplifica el dato sin contexto.",
+            step1ErrMsg: "// Revisá las piezas: el informe no tiene firma ni trazabilidad y el comunicado pide datos oficiales.",
+            step2Title: "PASO 2/2 · AUDITORÍA DEL DATO (58 mg/L)",
+            question: "¿Por qué el informe IA-2547/25 y la cadena de WhatsApp no permiten confirmar una contaminación generalizada del barrio?",
+            options: [
+                { text: "Falta firma, responsable técnico, georreferenciación y cadena de custodia; además, el propio informe limita su alcance a la muestra.", isCorrect: true },
+                { text: "Porque el comunicado del Centro Comunitario prohíbe medir nitratos o realizar analisis químicos sin autorización en el barrio.", isCorrect: false },
+                { text: "Porque en el hilo de WhatsApp, a pesar de las disidencias, todos los vecinos coinciden en que el laboratorio no existe.", isCorrect: false }
+            ],
+            explanation: "Sin firma, cadena de custodia ni alcance territorial explícito, un dato aislado no permite diagnosticar todo el barrio."
+        };
+
+        const resourceCase3 = {
+            id: "case-arbolado-reel-2025",
+            correctStep1: "B",
+            docs: [
+               {
+                    tag: "PIEZA_A · REEL (36 s)",
+                    title: "@valen.espaciosverdes · Video",
+                    meta: "recursos/material de campo",
+                    url: "recursos/reel_arboles_3.mp4",
+                    borderClass: "border-orange-400/50 hover:border-orange-300 text-orange-300"
+                },             
+               {
+                tag: "PIEZA_B · HILO",
+                title: "Comentarios (386) · Simulación",
+                meta: "recursos/material de campo",
+                url: "recursos/comentarios_reel_3.png",
+                borderClass: "border-blue-400/50 hover:border-blue-300 text-blue-300"
+            }
+            ],
+            mediaEmbed: { videoSrc: "recursos/reel_arboles_3.mp4", imgSrc: "recursos/comentarios_reel_3.png" },
+            step1Title: "PASO 1/2 · LECTURA DE ALCANCE Y CONTRAPESO",
+            step1Question: "¿Dónde aparece el criterio más útil para someter a prueba el reel?",
+            step1Options: {
+                A: { label: "En el reel (48,2 mil seguidores)", sub: "La popularidad valida el reemplazo de especies nativas.", color: "text-blue-400" },
+                B: { label: "En los comentarios críticos del hilo", sub: "@nico.ambiental y @vecinosdelbarrio piden estudios y escala barrial.", color: "text-yellow-400" }
+            },
+            step1OkMsg: "// OK: El hilo introduce preguntas sobre evidencia y escala espacial que el reel omite.",
+            step1ErrMsg: "// Ojo con la prueba social: tener seguidores o elogios no reemplaza criterios ecológicos ni escala pública.",
+            step2Title: "PASO 2/2 · MECANISMOS DE PERSUASIÓN",
+            question: "¿Qué combinación describe mejor el problema argumentativo del reel?",
+            options: [
+                { text: "Predominio de criterios estéticos personales extrapolados a escala barrial, con deslegitimación del enfoque ecológico como mera tendencia.", isCorrect: true },
+                { text: "Sesgo de selección de audiencia: el video prioriza un registro coloquial para validar una propuesta de manejo con respaldo empírico implícito.", isCorrect: false },
+                { text: "Falta de correspondencia entre formato y tono: la pieza sintetiza debates técnicos previos sobre especies exóticas sin explicitar su metodología.", isCorrect: false }
+            ],
+            explanation: "La preferencia estética o el número de seguidores no reemplazan criterios técnicos sobre arbolado urbano."
+        };
+
+        const resourceCase4 = {
+            id: "case-cierre-trazabilidad-2025",
+            correctStep1: "A",
+            docs: [
+                { tag: "PIEZA_1 · LABORATORIO", title: "Informe Técnico N.º 028/2024", meta: "Nitratos 18,4 mg/L · APHA/OMS · Firmado", url: "recursos/informe_univesidad.png", borderClass: "border-emerald-400/50 hover:border-emerald-300 text-emerald-300" },
+                { tag: "PIEZA_2 · PUBLICIDAD", title: "AquaEco · Filtro Comunitario", meta: "Hasta 90% nitratos · Pruebas internas", url: "recursos/publicidad_empresa.png", borderClass: "border-orange-400/50 hover:border-orange-300 text-orange-300" },
+                { tag: "PIEZA_3 · OFICIAL", title: "Comunicado Secretaría Medio Ambiente", meta: "19/09/2024 · Síntesis territorial", url: "recursos/informe_ambiente.png", borderClass: "border-term-accent/50 hover:border-term-accent text-term-accent" }
+            ],
+            step1Title: "PASO 1/2 · JERARQUÍA PROBATORIA",
+            step1Question: "¿Qué lectura equilibra mejor el rigor técnico y el sesgo comercial del paquete?",
+            step1Options: {
+                A: { label: "Base técnica: Informe 028/2024 · Cautela: AquaEco", sub: "La publicidad no equivale a certificación independiente.", color: "text-emerald-400" },
+                B: { label: "Base técnica: AquaEco · Cautela: Informe 028/2024", sub: "Prioriza el eslogan comercial sobre el protocolo OMS.", color: "text-orange-400" }
+            },
+            step1OkMsg: "// OK: El laboratorio universitario aporta trazabilidad; AquaEco requiere auditoría externa.",
+            step1ErrMsg: "// Revisá el asterisco de AquaEco: las pruebas internas y promesas porcentuales no sustituyen un informe auditado.",
+            step2Title: "PASO 2/2 · SÍNTESIS DEL COMUNICADO OFICIAL",
+            question: "¿Cuál es el rol correcto del Comunicado de la Secretaría de Medio Ambiente frente al informe universitario?",
+            options: [
+                { text: "Ofrece una síntesis territorial acotada que complementa el contexto, pero no suple la cadena de custodia ni la validación analítica del laboratorio.", isCorrect: true },
+                { text: "Reemplaza el muestreo puntual por un criterio de equivalencia operativa, condicionado a la certificación de eficacia declarada en el ensayo.", isCorrect: false },
+                { text: "Establece un marco de referencia institucional suficiente para cerrar el diagnóstico, subordinando la trazabilidad a la continuidad de la gestión.", isCorrect: false }
+            ],
+            explanation: "El informe universitario (18,4 mg/L, APHA/OMS) sostiene la evidencia puntual; el comunicado municipal integra variables con nota de alcance; la pieza de AquaEco es publicidad con asterisco comercial."
+        };
+
+        const cardStatements = [
+            { text: "Contrastá ambos PDFs en recursos/ para identificar evidencia metodológica vs. sesgo editorial.", context: "EXPEDIENTE 1/4 · articulo_los_aromos.pdf vs. observador_los_aromos.pdf", caseData: resourceCase1 },
+            { text: "Cruzá el informe sin firma, el comunicado vecinal y las capturas de WhatsApp.", context: "EXPEDIENTE 2/4 · Auditoría de nitratos y cadena de mensajes", caseData: resourceCase2 },
+            { text: "Auditá el reel de @valen.espaciosverdes y los comentarios críticos del hilo.", context: "EXPEDIENTE 3/4 · Prueba social y escala barrial", caseData: resourceCase3 },
+            { text: "Integrá el informe universitario, el comunicado oficial y la pieza comercial de AquaEco.", context: "EXPEDIENTE 4/4 (CIERRE) · Trazabilidad vs. publicidad", caseData: resourceCase4 }
+        ];
+
+       const quizQuestions = [
+    {
+        q: "¿Qué es el 'Sesgo de Confirmación' en la lectura de noticias ambientales?",
+        options: [
+            "Priorizar y validar de forma asimétrica la evidencia o los relatos que refuerzan una postura previa, subestimando datos contrarios.",
+            "Contrastar dos informes técnicos de distintos laboratorios para detectar discrepancias metodológicas antes de opinar.",
+            "Ajustar la interpretación de un hallazgo ambiental según el marco normativo vigente y las restricciones locales."
+        ],
+        correct: 0,
+        explain: "El sesgo de confirmación opera como un filtro selectivo que favorece lo ya creído y debilita el escrutinio sobre lo disonante."
+    },
+    {
+        q: "¿Qué caracteriza a una 'Fuente Primaria' confiable?",
+        options: [
+            "Una síntesis ejecutiva elaborada por un equipo de prensa que resume conclusiones de distintos actores territoriales.",
+            "El registro, protocolo o conjunto de datos producido directamente por quienes ejecutaron la medición o investigación, con trazabilidad.",
+            "Un documento institucional fechado y de circulación pública que compila antecedentes históricos para contextualizar un caso."
+        ],
+        correct: 1,
+        explain: "La confiabilidad de una fuente primaria no depende solo de su origen, sino del acceso directo al dato y su trazabilidad."
+    },
+    {
+        q: "Ante una noticia alarmante sobre la calidad del agua o suelo en la comunidad, ¿cuál es la actitud propia del pensamiento crítico?",
+        options: [
+            "Difundirla de forma acotada entre referentes barriales para acelerar una respuesta preventiva mientras se aguarda confirmación.",
+            "Suspender el debate público sobre el tema hasta que exista consenso unánime entre vecinos, técnicos y autoridades.",
+            "Rastrear el origen del dato, cotejar alcance y metodología con reportes verificables y distinguir alerta de evidencia."
+        ],
+        correct: 2,
+        explain: "El pensamiento crítico exige separar urgencia de prueba: verificar autoría, método y alcance antes de validar o replicar."
+    }
+        ];
+
+        let currentStage = 1, currentCardIndex = 0, currentQuizIndex = 0;
+        let currentQuizOptions = [], currentBiasOptions = [];
+
+        function shuffleArray(array) {
+            const arr = array.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderCurrentCard() {
+            const cardData = cardStatements[currentCardIndex];
+            const cData = cardData.caseData;
+
+            document.getElementById('cardCounter').textContent = `REGISTRO ${currentCardIndex + 1} / ${cardStatements.length}`;
+            document.getElementById('statementText').textContent = cardData.text;
+            document.getElementById('statementContext').textContent = cardData.context;
+            document.getElementById('feedbackBanner').classList.add('hidden');
+
+            const compPanel = document.getElementById('comparativePanel');
+            compPanel.classList.remove('hidden');
+
+            const docGrid = document.getElementById('comparativeDocsGrid');
+            docGrid.className = cData.docs.length >= 3 ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5" : "grid grid-cols-1 sm:grid-cols-2 gap-3";
+            docGrid.innerHTML = cData.docs.map(d => `
+                <a href="${d.url}" target="_blank" rel="noopener" onclick="playSound('click')" class="bg-slate-950/90 hover:bg-slate-900 border ${d.borderClass.split(' ').slice(0, 2).join(' ')} rounded-lg p-3 transition block group">
+                    <div class="flex items-center justify-between text-[10px] font-mono ${d.borderClass.split(' ').slice(2).join(' ')} mb-1">
+                        <span>${d.tag}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-100">${d.title}</div>
+                    <div class="text-[10px] font-mono text-slate-400 mt-0.5">${d.meta}</div>
+                </a>
+            `).join('');
+
+            const mediaBox = document.getElementById('mediaPreviewBox');
+            if (cData.mediaEmbed) {
+                mediaBox.classList.remove('hidden');
+                mediaBox.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                        <video controls preload="metadata" class="w-full max-h-60 rounded-md border border-slate-700 bg-black">
+                            <source src="${cData.mediaEmbed.videoSrc}" type="video/mp4">
+                        </video>
+                        <img src="${cData.mediaEmbed.imgSrc}" alt="Comentarios del reel" class="w-full max-h-60 object-contain rounded-md border border-slate-700 bg-slate-900">
+                    </div>
+                `;
+            } else {
+                mediaBox.classList.add('hidden');
+                mediaBox.innerHTML = '';
+            }
+
+            document.getElementById('step1Title').textContent = cData.step1Title;
+            document.getElementById('step1Question').textContent = cData.step1Question;
+
+            const btnA = document.getElementById('assignA');
+            const btnB = document.getElementById('assignB');
+            btnA.disabled = false; btnB.disabled = false;
+            btnA.classList.remove('border-emerald-500', 'bg-emerald-950/40');
+            btnB.classList.remove('border-emerald-500', 'bg-emerald-950/40');
+            btnA.innerHTML = `<span class="block ${cData.step1Options.A.color} font-bold">${cData.step1Options.A.label}</span><span class="block text-slate-400 text-[11px] mt-0.5">${cData.step1Options.A.sub}</span>`;
+            btnB.innerHTML = `<span class="block ${cData.step1Options.B.color} font-bold">${cData.step1Options.B.label}</span><span class="block text-slate-400 text-[11px] mt-0.5">${cData.step1Options.B.sub}</span>`;
+
+            document.getElementById('step2Title').textContent = cData.step2Title;
+            document.getElementById('step1Msg').classList.add('hidden');
+            document.getElementById('step2Box').classList.add('hidden');
+            document.getElementById('nextCardLabel').textContent = (currentCardIndex + 1 >= cardStatements.length)
+                ? "Pasar a Fase 2 · Conceptos Clave"
+                : "Siguiente Expediente";
+        }
+
+        function evaluateSourceAssignment(choice) {
+            playSound('click');
+            const cData = cardStatements[currentCardIndex].caseData;
+            const msg = document.getElementById('step1Msg');
+            const cardDeck = document.getElementById('cardDeck');
+
+            if (choice === cData.correctStep1) {
+                playSound('correct');
+                document.getElementById('assignA').disabled = true;
+                document.getElementById('assignB').disabled = true;
+                const chosenBtn = choice === 'A' ? document.getElementById('assignA') : document.getElementById('assignB');
+                chosenBtn.classList.add('border-emerald-500', 'bg-emerald-950/40');
+                msg.className = "text-xs font-mono text-emerald-400";
+                msg.textContent = cData.step1OkMsg;
+                msg.classList.remove('hidden');
+                renderBiasStep(cData);
+            } else {
+                playSound('wrong');
+                cardDeck.classList.add('animate-shake');
+                setTimeout(() => cardDeck.classList.remove('animate-shake'), 400);
+                msg.className = "text-xs font-mono text-rose-400";
+                msg.textContent = cData.step1ErrMsg;
+                msg.classList.remove('hidden');
+            }
+        }
+
+        function renderBiasStep(caseData) {
+            const box = document.getElementById('step2Box');
+            currentBiasOptions = shuffleArray(caseData.options);
+            document.getElementById('biasQuestionText').textContent = caseData.question;
+            document.getElementById('biasOptionsList').innerHTML = currentBiasOptions.map((opt, idx) => `
+                <button onclick="evaluateBiasChoice(${idx})" class="bias-opt-btn w-full text-left p-3 rounded-lg border border-slate-700 bg-slate-900/80 hover:border-term-accent text-xs sm:text-sm text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    ${opt.text}
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function evaluateBiasChoice(idx) {
+            playSound('click');
+            const cData = cardStatements[currentCardIndex].caseData;
+            const chosen = currentBiasOptions[idx];
+            const btns = document.querySelectorAll('.bias-opt-btn');
+            const banner = document.getElementById('feedbackBanner');
+            const title = document.getElementById('feedbackTitle');
+
+            if (chosen.isCorrect) {
+                playSound('correct');
+                btns.forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === idx) b.classList.add('border-emerald-500', 'bg-emerald-950/50', 'text-emerald-200');
+                });
+                title.className = "flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base text-emerald-400";
+                title.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> <span>// PERITAJE COMPLETADO</span>`;
+                banner.className = "terminal-panel p-5 rounded-xl border-2 border-emerald-500/60 space-y-3.5 animate-success";
+                document.getElementById('feedbackExplanation').textContent = cData.explanation;
+                banner.classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                btns[idx].disabled = true;
+                btns[idx].classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-200');
+                const cardDeck = document.getElementById('cardDeck');
+                cardDeck.classList.add('animate-shake');
+                setTimeout(() => cardDeck.classList.remove('animate-shake'), 400);
+            }
+        }
+
+        function nextCard() {
+            playSound('click');
+            currentCardIndex++;
+            updateProgressBar();
+            if (currentCardIndex < cardStatements.length) renderCurrentCard();
+            else transitionToStage2();
+        }
+
+        function transitionToStage2() {
+            currentStage = 2;
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = "FASE_02: CONCEPTOS_CLAVE";
+            renderQuizQuestion();
+            updateProgressBar();
+        }
+
+        function renderQuizQuestion() {
+            const qData = quizQuestions[currentQuizIndex];
+            currentQuizOptions = shuffleArray(qData.options.map((text, idx) => ({ text, isCorrect: idx === qData.correct })));
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="flex items-center justify-between text-xs font-mono text-slate-400 pb-3 border-b border-slate-800/80">
+                    <span>PREGUNTA ${currentQuizIndex + 1} / ${quizQuestions.length}</span>
+                    <span class="text-term-accent bg-term-accent/10 px-2 py-0.5 rounded border border-term-accent/25">VALIDACIÓN</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-semibold text-slate-100 leading-relaxed pt-1">${qData.q}</h3>
+                <div class="space-y-2.5 pt-2">
+                    ${currentQuizOptions.map((opt, idx) => `
+                        <button onclick="handleQuizAnswer(${idx})" class="quiz-opt-btn w-full text-left p-4 rounded-lg border border-slate-700/80 bg-slate-900/70 hover:bg-slate-800/90 hover:border-term-accent/70 text-slate-200 font-medium text-sm transition flex items-center justify-between gap-3 group disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span>${opt.text}</span>
+                            <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-term-accent transition shrink-0"></i>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('quizFeedbackBanner').classList.add('hidden');
+        }
+
+        function handleQuizAnswer(selectedIndex) {
+            playSound('click');
+            const qData = quizQuestions[currentQuizIndex];
+            const selected = currentQuizOptions[selectedIndex];
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            const banner = document.getElementById('quizFeedbackBanner');
+            const title = document.getElementById('quizFeedbackTitle');
+
+            if (selected.isCorrect) {
+                playSound('correct');
+                buttons.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    if (idx === selectedIndex) btn.classList.add('border-emerald-500', 'bg-emerald-950/50', 'text-emerald-200');
+                });
+                title.className = "flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base text-emerald-400";
+                title.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> <span>// RESPUESTA CORRECTA</span>`;
+                banner.className = "terminal-panel p-5 rounded-xl border-2 border-emerald-500/60 space-y-3.5 animate-success";
+                document.getElementById('quizFeedbackExplanation').textContent = qData.explain;
+                document.getElementById('nextQuizBtnLabel').textContent = (currentQuizIndex + 1 >= quizQuestions.length) ? "DESBLOQUEAR TOKEN" : "Siguiente Pregunta";
+                document.getElementById('nextQuizBtn').classList.remove('hidden');
+                banner.classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                buttons[selectedIndex].classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-200');
+                buttons[selectedIndex].disabled = true;
+                title.className = "flex items-center gap-2.5 font-mono font-bold text-sm sm:text-base text-rose-400";
+                title.innerHTML = `<i class="fa-solid fa-circle-xmark text-lg"></i> <span>// OPCIÓN INCORRECTA</span>`;
+                banner.className = "terminal-panel p-5 rounded-xl border-2 border-rose-500/60 space-y-3.5";
+                document.getElementById('quizFeedbackExplanation').textContent = "Volvé a intentarlo seleccionando otra de las opciones disponibles.";
+                document.getElementById('nextQuizBtn').classList.add('hidden');
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function advanceQuiz() {
+            playSound('click');
+            currentQuizIndex++;
+            updateProgressBar();
+            if (currentQuizIndex >= quizQuestions.length) showVictory();
+            else renderQuizQuestion();
+        }
+
+        function updateProgressBar() {
+            const pct = currentStage === 1
+                ? Math.round((currentCardIndex / cardStatements.length) * 50)
+                : 50 + Math.round((currentQuizIndex / quizQuestions.length) * 50);
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('scoreText').textContent = `PROGRESO: ${pct}%`;
+        }
+
+        function showVictory() {
+            playSound('win');
+            document.getElementById('victoryModal').classList.remove('hidden');
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#38bdf8', '#0284c7', '#e2e8f0', '#34d399'] });
+        }
+
+        function copySecretCode() {
+            playSound('click');
+            const code = document.getElementById('secretCode').innerText;
+            const copyBtn = document.getElementById('copyBtn');
+            navigator.clipboard?.writeText(code).catch(() => {});
+            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>¡Copiado!</span>`;
+            setTimeout(() => { copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copiar token</span>`; }, 2000);
+        }
+
+        function resetGame() {
+            playSound('click');
+            currentStage = 1; currentCardIndex = 0; currentQuizIndex = 0;
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('stage1').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = "FASE_01: DETECTIVE_DE_FUENTES";
+            renderCurrentCard(); updateProgressBar();
+        }
+
+        window.onload = function() { renderCurrentCard(); updateProgressBar(); };
+    </script>
+</body>
+</html>

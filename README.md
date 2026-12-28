@@ -1,2 +1,4 @@
 # PSTE-Los-Aromos
-Se trata de una actividad de extensionismo en la FRH-UTN
+
+"Los Aromos" es una experiencia de inmersión educativa que tiene por finalidad introducir a los estudiantes en el proceso extensionista desde la perspectiva crítica.
+

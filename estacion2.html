@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación 2: Red de Actores - Operación Los Aromos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #020617;
+            color: #38bdf8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .scanner-line {
+            height: 2px;
+            background: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+            position: fixed;
+            width: 100%;
+            z-index: 50;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .terminal-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #1e293b;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+        .status-dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; }
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0px rgba(56, 189, 248, 0.4); }
+            100% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+        }
+        .actor-card {
+            touch-action: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            cursor: grab;
+        }
+        .actor-card:active { cursor: grabbing; }
+        .drop-zone.drag-over {
+            background-color: rgba(56, 189, 248, 0.14);
+            border-color: #38bdf8;
+            transform: scale(1.01);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        @keyframes pulse-success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .animate-success { animation: pulse-success 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen p-4 md:p-8">
+
+    <div class="scanner-line"></div>
+
+    <!-- ENCABEZADO TERMINAL -->
+    <header class="max-w-5xl mx-auto w-full terminal-card rounded-t-2xl p-5 border-b-2 border-blue-500/30 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+            <div class="status-dot bg-blue-500 pulse"></div>
+            <div>
+                <span class="text-[9px] text-blue-400 uppercase tracking-widest">ESTACIÓN_02 // SEC_LEVEL_2</span>
+                <h1 class="text-lg md:text-xl font-bold text-white tracking-tight uppercase">Red de Actores</h1>
+            </div>
+        </div>
+        <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-900 hover:bg-blue-950 text-blue-300 px-3 py-1 rounded-lg border border-blue-900/50 transition text-xs cursor-pointer">
+            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+            <span id="soundLabel">EFECTOS: ON</span>
+        </button>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full py-4 flex-grow flex flex-col justify-center space-y-6">
+
+        <!-- BARRA DE PROGRESO -->
+        <div class="terminal-card rounded-xl p-4 border border-slate-800">
+            <div class="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                <span id="stageBadge" class="text-[10px] uppercase font-bold tracking-widest text-blue-400 bg-blue-950/40 px-3 py-1 rounded border border-blue-900/50">
+                    Fase 1: Mapeo de Nodos y Referentes
+                </span>
+                <span id="scoreText" class="text-[10px] text-slate-400 font-mono">SINCRONIZACIÓN: 0%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                <div id="progressBar" class="bg-blue-500 h-full w-0 transition-all duration-500 ease-out shadow-[0_0_10px_rgba(56,189,248,0.5)]"></div>
+            </div>
+        </div>
+
+        <!-- FASE 1: MAPA DE RED + CLASIFICACIÓN CON EXPEDIENTES Y CLIPS -->
+        <section id="stage1" class="space-y-6">
+            <div class="terminal-card p-5 rounded-xl border border-slate-800 space-y-2">
+                <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-blue-400"></i> Desafío 1: Clasificación Territorial de Actores
+                </h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Arrastra o selecciona cada actor y ubícalo en su sector. Abre la ficha <i class="fa-solid fa-id-badge text-blue-400"></i> para consultar su expediente, imagen o clip de campo antes de decidir.
+                </p>
+            </div>
+
+            <!-- Mapa Táctico SVG -->
+            <div class="relative bg-slate-950 rounded-2xl p-4 border border-blue-500/30 overflow-hidden">
+                <div class="flex flex-wrap justify-between items-center gap-2 text-[10px] text-blue-400 mb-3">
+                    <span><i class="fa-solid fa-circle-nodes mr-1"></i> GRAFO_TERRITORIAL // LOS_AROMOS</span>
+                    <span id="networkCoverageLabel" class="bg-blue-950/60 px-2.5 py-1 rounded border border-blue-900/50 text-emerald-300">
+                        ENLACES ACTIVOS: 0 / 8
+                    </span>
+                </div>
+                <svg viewBox="0 0 800 130" class="w-full h-24 rounded-xl bg-slate-900/60 border border-slate-800">
+                    <line id="link-comunidad" x1="110" y1="65" x2="400" y2="65" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+                    <line id="link-estado" x1="255" y1="65" x2="400" y2="65" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+                    <line id="link-educacion" x1="400" y1="65" x2="400" y2="65" stroke="#38bdf8" stroke-width="3"/>
+                    <line id="link-ong" x1="545" y1="65" x2="400" y2="65" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+                    <line id="link-privado" x1="690" y1="65" x2="400" y2="65" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+
+                    <g id="node-comunidad" transform="translate(110,65)">
+                        <circle r="18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                        <text y="34" text-anchor="middle" fill="#94a3b8" font-size="9">COMUNIDAD</text>
+                    </g>
+                    <g id="node-estado" transform="translate(255,65)">
+                        <circle r="18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                        <text y="34" text-anchor="middle" fill="#94a3b8" font-size="9">ESTADO</text>
+                    </g>
+                    <g id="node-hub" transform="translate(400,65)">
+                        <circle r="22" fill="#172554" stroke="#38bdf8" stroke-width="2.5"/>
+                        <text y="4" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="bold">RED</text>
+                    </g>
+                    <g id="node-ong" transform="translate(545,65)">
+                        <circle r="18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                        <text y="34" text-anchor="middle" fill="#94a3b8" font-size="9">ONGs</text>
+                    </g>
+                    <g id="node-privado" transform="translate(690,65)">
+                        <circle r="18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                        <text y="34" text-anchor="middle" fill="#94a3b8" font-size="9">PRIVADO</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Pool de Actores -->
+            <div class="terminal-card p-4 rounded-xl border border-dashed border-blue-500/40">
+                <h3 class="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-3">
+                    Actores pendientes de sincronización
+                </h3>
+                <div id="actorsPool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 min-h-[72px]"></div>
+            </div>
+
+            <!-- Zonas de Destino -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="dropZonesGrid"></div>
+        </section>
+
+        <!-- FASE 2: SIMULADOR DE COALICIONES -->
+        <section id="stage2" class="hidden space-y-6">
+            <div class="terminal-card p-5 rounded-xl border border-slate-800 space-y-1">
+                <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-handshake-angle text-blue-400"></i> Desafío 2: Simulador de Coaliciones Territoriales
+                </h2>
+                <p class="text-xs text-slate-400">
+                    Evalúa cómo interactúan los actores frente a conflictos reales de Los Aromos y detecta qué alianzas destraban la gestión.
+                </p>
+            </div>
+            <div id="quizContainer" class="terminal-card p-6 rounded-xl border border-blue-500/40 space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-5xl mx-auto w-full terminal-card rounded-b-2xl p-4 border-t-2 border-slate-800 flex flex-col sm:flex-row justify-between items-center text-[10px] text-slate-500 uppercase tracking-widest gap-2 bg-slate-950">
+        <div>Proyecto Los Aromos • Estación 2</div>
+        <div class="flex items-center gap-2 text-blue-400 font-bold bg-blue-950/40 px-3 py-1 rounded border border-blue-900/40">
+            <i class="fa-solid fa-sparkles text-xs"></i>
+            <span>Co-construido con Gemini</span>
+        </div>
+    </footer>
+
+    <!-- MODAL FICHA DE ACTOR (IMAGEN + CLIP CON FALLBACK) -->
+    <div id="actorModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="terminal-card max-w-lg w-full rounded-2xl p-6 border border-blue-500/50 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start gap-3">
+                <div class="flex items-center gap-3">
+                    <img id="actorModalImg" src="" alt="Referente" class="w-14 h-14 rounded-xl object-cover border-2 border-blue-400 hidden" onerror="this.classList.add('hidden')">
+                    <div id="actorModalFallbackIcon" class="w-12 h-12 rounded-xl bg-blue-950 text-blue-400 flex items-center justify-center border border-blue-800/60 text-lg">
+                        <i class="fa-solid fa-user-tag"></i>
+                    </div>
+                    <div>
+                        <span class="text-[9px] text-blue-400 uppercase tracking-widest">EXPEDIENTE_TERRITORIAL</span>
+                        <h3 id="actorModalName" class="text-sm font-bold text-white uppercase mt-0.5"></h3>
+                    </div>
+                </div>
+                <button onclick="closeActorModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs text-slate-300">
+                <p><strong class="text-blue-400">Rol:</strong> <span id="actorModalRole"></span></p>
+                <p><strong class="text-emerald-400">Aporte clave:</strong> <span id="actorModalContribution"></span></p>
+                <p><strong class="text-amber-400">Exige / Restricción:</strong> <span id="actorModalConstraint"></span></p>
+                <blockquote id="actorModalQuote" class="italic text-slate-400 border-l-2 border-blue-500 pl-3 pt-1"></blockquote>
+            </div>
+
+            <!-- Control de Clip opcional -->
+            <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] text-blue-400 uppercase font-bold tracking-wider">
+                        <i class="fa-solid fa-film mr-1"></i> Evidencia de campo
+                    </span>
+                    <button type="button" onclick="toggleActorVideo()" class="bg-indigo-700 hover:bg-indigo-600 text-white text-[10px] font-bold px-3 py-1.5 rounded uppercase flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-video"></i> Clip
+                    </button>
+                </div>
+                <p id="mediaNotice" class="text-[10px] text-amber-300 hidden"></p>
+                <video id="actorVideoPlayer" controls class="w-full rounded-lg border border-slate-700 hidden" onerror="handleVideoError()"></video>
+            </div>
+
+            <button onclick="closeActorModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider cursor-pointer">
+                CERRAR FICHA
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE VICTORIA -->
+    <div id="victoryModal" class="fixed inset-0 bg-black/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="terminal-card max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-emerald-500 animate-success max-h-[90vh] overflow-y-auto">
+            <div class="w-16 h-16 bg-emerald-950 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl border border-emerald-800/50">
+                <i class="fa-solid fa-check-double"></i>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-emerald-400 mb-1 uppercase">¡Red Sincronizada!</h2>
+            <p class="text-xs text-slate-400 mb-5">Mapeaste los actores del territorio y validaste las coaliciones clave.</p>
+
+            <div class="bg-slate-950 border-2 border-emerald-500/40 rounded-2xl p-4 mb-5">
+                <span class="block text-[10px] uppercase tracking-widest text-emerald-500 mb-1">Palabra Clave Secreta:</span>
+                <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 tracking-widest my-2 select-all bg-emerald-950/30 py-2 rounded border border-emerald-900/50" id="secretCode">RED</div>
+                <button onclick="copySecretCode()" id="copyBtn" class="mt-2 text-[10px] uppercase font-bold bg-emerald-700 hover:bg-emerald-600 text-white py-1.5 px-4 rounded transition flex items-center gap-1.5 mx-auto cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar token</span>
+                </button>
+            </div>
+
+            <div class="text-left bg-slate-950 p-4 rounded-xl border border-slate-800 text-[11px] space-y-1.5 mb-6 text-slate-300">
+                <h4 class="font-bold text-emerald-400 border-b border-slate-800 pb-1 uppercase">&gt; Resumen de Red:</h4>
+                <p><strong>1. Nodos clasificados:</strong> 8 / 8 actores en 5 sectores.</p>
+                <p><strong>2. Coaliciones validadas:</strong> <span id="coalitionCountSummary" class="text-blue-400">3 / 3</span> escenarios.</p>
+            </div>
+
+            <button onclick="resetGame()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-6 rounded-xl transition border border-slate-700 uppercase text-xs cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Reiniciar Terminal
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(850, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(160, now + 0.12);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+                        o.start(now + idx * 0.12); o.stop(now + idx * 0.12 + 0.3);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('soundIcon').className = audioEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+            document.getElementById('soundLabel').textContent = audioEnabled ? 'EFECTOS: ON' : 'EFECTOS: OFF';
+            if (audioEnabled) playSound('click');
+        }
+
+        const categories = [
+            { id: 'comunidad', title: 'Vecinos / Comunidad', icon: 'fa-house-user', accent: 'border-emerald-500/40 text-emerald-300' },
+            { id: 'estado', title: 'Municipio / Estado', icon: 'fa-building-columns', accent: 'border-sky-500/40 text-sky-300' },
+            { id: 'educacion', title: 'Escuela / Educación', icon: 'fa-graduation-cap', accent: 'border-amber-500/40 text-amber-300' },
+            { id: 'ong', title: 'ONGs / Organizaciones', icon: 'fa-hand-holding-heart', accent: 'border-rose-500/40 text-rose-300' },
+            { id: 'privado', title: 'Sector Privado / Comercios', icon: 'fa-store', accent: 'border-violet-500/40 text-violet-300' }
+        ];
+
+        const actors = [
+            {
+                id: 'a1', name: 'Asociación Vecinal Los Aromos', category: 'comunidad', icon: 'fa-users',
+                clue: 'Convoca asambleas y releva reclamos',
+                resource: 'Saberes situados', constraint: 'Mesa participativa',
+                role: 'Organización barrial', contribution: 'Releva reclamos diarios y convoca asambleas.',
+                quote: '"Sin el barrio en la mesa, cualquier obra queda desconectada."',
+                img: 'vecinal.png', video: 'vecinal.mp4'
+            },
+            {
+                id: 'a2', name: 'Secretaría de Medio Ambiente', category: 'estado', icon: 'fa-landmark',
+                clue: 'Otorga permisos y logística de obras',
+                resource: 'Marco normativo', constraint: 'Presupuesto y plazos',
+                role: 'Gobierno local', contribution: 'Define normativas, permisos y logística de saneamiento.',
+                quote: '"Necesitamos datos georreferenciados para priorizar cuadrillas."',
+                img: 'ambiente.png', video: 'ambiente.mp4'
+            },
+            {
+                id: 'a3', name: 'Escuela Primaria N° 14', category: 'educacion', icon: 'fa-school',
+                clue: 'Registra ausentismo en días de lluvia',
+                resource: 'Red con familias', constraint: 'Calendario escolar',
+                role: 'Institución educativa', contribution: 'Sostiene proyectos pedagógicos y detecta ausentismo.',
+                quote: '"Cuando se inunda la calle, perdemos días enteros de clase."',
+                img: 'escuela.png', video: 'escuela.mp4'
+            },
+            {
+                id: 'a4', name: 'Cooperativa de Reciclaje', category: 'ong', icon: 'fa-recycle',
+                clue: 'Clasifica residuos en la ribera',
+                resource: 'Economía circular', constraint: 'Puntos limpios fijos',
+                role: 'Organización social', contribution: 'Clasifica residuos y educa en separación en origen.',
+                quote: '"La basura en el arroyo se reduce con puntos limpios y trabajo."',
+                img: 'cooperativa.png', video: 'cooperativa.mp4'
+            },
+            {
+                id: 'a5', name: 'Vivero Local "El Arbolito"', category: 'privado', icon: 'fa-seedling',
+                clue: 'Aporta especies nativas y compost',
+                resource: 'Plantines nativos', constraint: 'Cuidado del cerco',
+                role: 'Comercio de cercanía', contribution: 'Aporta especies nativas y saberes de plantación.',
+                quote: '"Podemos donar plantines si se cuida el cerco perimetral."',
+                img: 'vivero.png', video: 'vivero.mp4'
+            },
+            {
+                id: 'a6', name: 'Centro de Salud Comunitario', category: 'estado', icon: 'fa-kit-medical',
+                clue: 'Monitorea cuadros respiratorios',
+                resource: 'Datos sanitarios', constraint: 'Capacidad de guardia',
+                role: 'Atención primaria', contribution: 'Registra cuadros respiratorios y promoción sanitaria.',
+                quote: '"La prevención ambiental nos baja la guardia en invierno."',
+                img: 'salud.png', video: 'salud.mp4'
+            },
+            {
+                id: 'a7', name: 'Club Deportivo Comunitario', category: 'comunidad', icon: 'fa-futbol',
+                clue: 'Cede el playón para jornadas',
+                resource: 'Infraestructura social', constraint: 'Horarios juveniles',
+                role: 'Espacio socio-recreativo', contribution: 'Abre instalaciones para juveniles y jornadas barriales.',
+                quote: '"El playón es refugio cuando llueve o hace calor extremo."',
+                img: 'club.png', video: 'club.mp4'
+            },
+            {
+                id: 'a8', name: 'Universidad Pública Regional', category: 'educacion', icon: 'fa-book-open',
+                clue: 'Acompaña diagnósticos de ingeniería',
+                resource: 'Soporte técnico', constraint: 'Co-diseño territorial',
+                role: 'Extensión e ingeniería', contribution: 'Acompaña diagnósticos técnicos y dispositivos territoriales.',
+                quote: '"El saber académico se valida co-construyendo con el territorio."',
+                img: 'universidad.png', video: 'universidad.mp4'
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                scenario: 'ESCENARIO_01 // ANEGAMIENTO EN CALLE ESCOLAR',
+                q: 'Ante el anegamiento recurrente en el entorno escolar, ¿qué articulación permitiría desarrollar una intervención que integre mejoras ambientales, participación comunitaria y aprendizaje educativo?',
+                options: [
+                    'Coordinar con el municipio y la Secretaría de Medio Ambiente obras de drenaje, mantenimiento de desagües y seguimiento técnico de las mejoras.',
+                    'Articular con el Vivero Local y la Asociación Vecinal acciones de drenaje, forestación y actividades educativas con participación comunitaria.',
+                    'Establecer acuerdos entre la escuela y los comercios cercanos para mejorar los accesos, financiar equipamiento y mantener los espacios exteriores.'
+                ],
+                correct: 1,
+                feedback: 'Sinergia validada: educación + comercio local + comunidad sostienen el cuidado del espacio. Sólo la opción seleccionada integra las tres dimensiones de manera efectiva'
+            },
+            {
+                scenario: 'ESCENARIO_02 // RESIDUOS EN LA RIBERA',
+                q: 'Ante la acumulación recurrente de residuos en la ribera, ¿qué articulación entre la Secretaría de Medio Ambiente y la Cooperativa de Reciclaje integra responsabilidad pública, recuperación de materiales y participación territorial sostenida',
+                options: [
+                    'Acordar entre la Secretaría y la Cooperativa circuitos de separación y retiro, apoyo logístico municipal y seguimiento conjunto con vecinos.',
+                    'Organizar desde la Secretaría un servicio periódico de limpieza y colocación de contenedores, con seguimiento de los puntos críticos.',
+                    'Encargar a la Cooperativa la recuperación de materiales y promover campañas vecinales de separación, con apoyo municipal para su difusión.'
+                ],
+                correct: 0,
+                feedback: 'Sinergia validada: política pública y organización cooperativa multiplican el alcance. Sólo la opción seleccionada articula la responsabilidad municipal, el trabajo territorial de la Cooperativa y la participación vecinal.'
+            },
+            {
+                scenario: 'ESCENARIO_03 // GOBERNANZA DEL DIAGNÓSTICO',
+                q: 'Al iniciar el diagnóstico territorial de Los Aromos, ¿qué modalidad de participación de la Asociación Vecinal favorece una construcción compartida del problema y de las prioridades de intervención?',
+                options: [
+                    'Incorporar a la Asociación Vecinal en reuniones de seguimiento para comunicar avances y recoger observaciones sobre las propuestas.',
+                    'Consultar a la Asociación Vecinal para identificar necesidades y contrastar posteriormente sus aportes con los informes técnicos.',
+                    'Integrar a la Asociación Vecinal desde la definición de los problemas, articulando sus saberes territoriales con los conocimientos técnicos.'
+                ],
+                correct: 2,
+                feedback: 'Sinergia validada: el saber territorial evita diagnósticos desconectados de la vida cotidiana. Sólo la opción seleccionada contempla la construcción compartida del problema desde su formulación.'
+            }
+        ];
+
+        let currentStage = 1;
+        let selectedActorId = null;
+        let activeModalActor = null;
+        let stage1Matches = 0;
+        let matchedByCategory = { comunidad: 0, estado: 0, educacion: 0, ong: 0, privado: 0 };
+        let currentQuizIndex = 0;
+        let preparedQuizQuestions = [];
+        let answeredCurrentQuiz = false;
+
+        function shuffleArray(items) {
+            const copy = [...items];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function prepareQuizQuestions() {
+            preparedQuizQuestions = quizQuestions.map(qData => {
+                const correctText = qData.options[qData.correct];
+                const shuffledOptions = shuffleArray(qData.options);
+                return {
+                    ...qData,
+                    options: shuffledOptions,
+                    correct: shuffledOptions.indexOf(correctText)
+                };
+            });
+        }
+
+        function openActorModal(actorId) {
+            playSound('click');
+            const actor = actors.find(a => a.id === actorId);
+            if (!actor) return;
+            activeModalActor = actor;
+
+            const notice = document.getElementById('mediaNotice');
+            notice.classList.add('hidden');
+            notice.textContent = '';
+
+            const videoEl = document.getElementById('actorVideoPlayer');
+            videoEl.pause();
+            videoEl.classList.add('hidden');
+            videoEl.removeAttribute('src');
+
+            const imgEl = document.getElementById('actorModalImg');
+            const iconEl = document.getElementById('actorModalFallbackIcon');
+            iconEl.classList.remove('hidden');
+            imgEl.classList.add('hidden');
+            if (actor.img) {
+                imgEl.onload = () => {
+                    imgEl.classList.remove('hidden');
+                    iconEl.classList.add('hidden');
+                };
+                imgEl.onerror = () => {
+                    imgEl.classList.add('hidden');
+                    iconEl.classList.remove('hidden');
+                };
+                imgEl.src = actor.img;
+            }
+
+            document.getElementById('actorModalName').textContent = actor.name;
+            document.getElementById('actorModalRole').textContent = actor.role;
+            document.getElementById('actorModalContribution').textContent = actor.contribution;
+            document.getElementById('actorModalConstraint').textContent = actor.constraint;
+            document.getElementById('actorModalQuote').textContent = actor.quote;
+            document.getElementById('actorModal').classList.remove('hidden');
+        }
+
+        function closeActorModal() {
+            playSound('click');
+            const videoEl = document.getElementById('actorVideoPlayer');
+            videoEl.pause();
+            document.getElementById('actorModal').classList.add('hidden');
+        }
+
+        function toggleActorVideo() {
+            if (!activeModalActor || !activeModalActor.video) return;
+            const videoEl = document.getElementById('actorVideoPlayer');
+            const notice = document.getElementById('mediaNotice');
+            if (!videoEl.classList.contains('hidden')) {
+                videoEl.pause();
+                videoEl.classList.add('hidden');
+                return;
+            }
+            notice.classList.add('hidden');
+            videoEl.src = activeModalActor.video;
+            videoEl.classList.remove('hidden');
+        }
+
+        function handleVideoError() {
+            const videoEl = document.getElementById('actorVideoPlayer');
+            const notice = document.getElementById('mediaNotice');
+            videoEl.classList.add('hidden');
+            if (activeModalActor) {
+                notice.textContent = `Clip pendiente: sube "${activeModalActor.video}" en la misma carpeta para habilitarlo.`;
+                notice.classList.remove('hidden');
+            }
+        }
+
+        function updateNetworkMap() {
+            document.getElementById('networkCoverageLabel').textContent = `ENLACES ACTIVOS: ${stage1Matches} / ${actors.length}`;
+            categories.forEach(cat => {
+                const active = matchedByCategory[cat.id] > 0;
+                const line = document.getElementById(`link-${cat.id}`);
+                const circle = document.querySelector(`#node-${cat.id} circle`);
+                if (line) {
+                    line.setAttribute('stroke', active ? '#34d399' : '#334155');
+                    line.setAttribute('stroke-width', active ? '4' : '2');
+                    line.removeAttribute('stroke-dasharray');
+                }
+                if (circle) {
+                    circle.setAttribute('stroke', active ? '#34d399' : '#334155');
+                    circle.setAttribute('fill', active ? '#064e3b' : '#0f172a');
+                }
+            });
+        }
+
+        function initStage1() {
+            const pool = document.getElementById('actorsPool');
+            const grid = document.getElementById('dropZonesGrid');
+            pool.innerHTML = '';
+            grid.innerHTML = '';
+            stage1Matches = 0;
+            matchedByCategory = { comunidad: 0, estado: 0, educacion: 0, ong: 0, privado: 0 };
+            prepareQuizQuestions();
+            updateNetworkMap();
+
+            const shuffled = shuffleArray(actors);
+            shuffled.forEach(actor => {
+                const card = document.createElement('div');
+                card.id = `actor-${actor.id}`;
+                card.draggable = true;
+                card.className = 'actor-card bg-slate-900 p-3 rounded-xl border border-blue-500/40 text-xs text-slate-200 flex flex-col gap-1.5 select-none hover:bg-blue-950/60';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-white flex items-center gap-2 leading-snug">
+                            <i class="fa-solid ${actor.icon} text-blue-400"></i> ${actor.name}
+                        </span>
+                        <button type="button" onclick="event.stopPropagation(); openActorModal('${actor.id}')" class="text-blue-300 hover:text-white cursor-pointer flex-shrink-0" title="Abrir expediente">
+                            <i class="fa-solid fa-id-badge text-sm"></i>
+                        </button>
+                    </div>
+                    <span class="text-[10px] text-slate-400 leading-tight">${actor.clue}</span>
+                `;
+                card.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', actor.id);
+                    card.classList.add('opacity-50');
+                    playSound('click');
+                });
+                card.addEventListener('dragend', () => card.classList.remove('opacity-50'));
+                card.addEventListener('click', () => selectActorCard(actor.id));
+                pool.appendChild(card);
+            });
+
+            categories.forEach(cat => {
+                const zone = document.createElement('div');
+                zone.dataset.categoryId = cat.id;
+                zone.className = `drop-zone border-2 border-dashed ${cat.accent} bg-slate-950/80 rounded-2xl p-4 flex flex-col justify-between min-h-[155px]`;
+                zone.innerHTML = `
+                    <div class="flex items-center gap-2 font-bold text-xs uppercase mb-2">
+                        <i class="fa-solid ${cat.icon}"></i>
+                        <span>${cat.title}</span>
+                    </div>
+                    <div class="matched-actors space-y-2 flex-grow"></div>
+                `;
+                zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const actorId = e.dataTransfer.getData('text/plain');
+                    if (actorId) processMatch(actorId, cat.id, zone);
+                });
+                zone.addEventListener('click', () => {
+                    if (selectedActorId) processMatch(selectedActorId, cat.id, zone);
+                });
+                grid.appendChild(zone);
+            });
+
+            updateProgressBar();
+        }
+
+        function selectActorCard(actorId) {
+            playSound('click');
+            document.querySelectorAll('.actor-card').forEach(c => c.classList.remove('ring-2', 'ring-emerald-400'));
+            if (selectedActorId === actorId) {
+                selectedActorId = null;
+            } else {
+                selectedActorId = actorId;
+                const card = document.getElementById(`actor-${actorId}`);
+                if (card) card.classList.add('ring-2', 'ring-emerald-400');
+            }
+        }
+
+        function processMatch(actorId, targetCategoryId, zoneElement) {
+            const actorObj = actors.find(a => a.id === actorId);
+            if (!actorObj) return;
+
+            if (actorObj.category === targetCategoryId) {
+                playSound('correct');
+                const card = document.getElementById(`actor-${actorId}`);
+                if (card) card.remove();
+
+                const badge = document.createElement('div');
+                badge.className = 'bg-emerald-950/50 text-emerald-200 p-2 rounded-lg text-[10px] border border-emerald-500/40 space-y-1 animate-success';
+                badge.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 font-bold">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> ${actorObj.name}</span>
+                        <button type="button" onclick="openActorModal('${actorObj.id}')" class="text-emerald-300 hover:text-white cursor-pointer"><i class="fa-solid fa-id-badge"></i></button>
+                    </div>
+                    <div class="text-[9px] text-slate-300">
+                        <span class="text-emerald-400">Habilita:</span> ${actorObj.resource} · <span class="text-amber-300">Exige:</span> ${actorObj.constraint}
+                    </div>
+                `;
+                zoneElement.querySelector('.matched-actors').appendChild(badge);
+
+                stage1Matches++;
+                matchedByCategory[targetCategoryId]++;
+                selectedActorId = null;
+                updateNetworkMap();
+                updateProgressBar();
+
+                if (stage1Matches === actors.length) {
+                    setTimeout(transitionToStage2, 650);
+                }
+            } else {
+                playSound('wrong');
+                zoneElement.classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => zoneElement.classList.remove('animate-shake', 'border-rose-500'), 500);
+            }
+        }
+
+        function transitionToStage2() {
+            currentStage = 2;
+            currentQuizIndex = 0;
+            answeredCurrentQuiz = false;
+            if (!preparedQuizQuestions.length) prepareQuizQuestions();
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = 'Fase 2: Simulador de Coaliciones';
+            renderQuizQuestion();
+            updateProgressBar();
+        }
+
+        function renderQuizQuestion() {
+            const container = document.getElementById('quizContainer');
+            const qData = preparedQuizQuestions[currentQuizIndex];
+            const isLast = currentQuizIndex >= preparedQuizQuestions.length - 1;
+            answeredCurrentQuiz = false;
+
+            container.innerHTML = `
+                <div class="flex justify-between items-center text-[10px] font-bold text-blue-400 uppercase tracking-widest">
+                    <span>${qData.scenario}</span>
+                    <span>CASO ${currentQuizIndex + 1} / ${preparedQuizQuestions.length}</span>
+                </div>
+                <h3 class="text-sm md:text-base font-bold text-white">${qData.q}</h3>
+                <div id="quizOptions" class="space-y-2.5 pt-2">
+                    ${qData.options.map((opt, idx) => `
+                        <button type="button" data-option-idx="${idx}" onclick="handleQuizAnswer(${idx})" class="w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950 hover:bg-blue-950/40 hover:border-blue-500/50 text-xs text-slate-300 transition flex items-center justify-between group cursor-pointer">
+                            <span>${opt}</span>
+                            <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-blue-400 transition"></i>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="feedbackCard" class="hidden bg-emerald-950/35 border border-emerald-500/50 rounded-xl p-4 space-y-3 animate-success">
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-emerald-400 uppercase tracking-widest">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Retroalimentación de Coalición</span>
+                    </div>
+                    <p id="feedbackText" class="text-xs text-emerald-200 leading-relaxed"></p>
+                    <button type="button" onclick="advanceQuizQuestion()" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 px-5 rounded-xl text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>${isLast ? 'Ver resultado y token' : 'Siguiente escenario'}</span>
+                        <i class="fa-solid ${isLast ? 'fa-key' : 'fa-arrow-right'}"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function handleQuizAnswer(selectedIndex) {
+            if (answeredCurrentQuiz) return;
+            const qData = preparedQuizQuestions[currentQuizIndex];
+            if (selectedIndex === qData.correct) {
+                answeredCurrentQuiz = true;
+                playSound('correct');
+
+                const optionButtons = document.querySelectorAll('#quizOptions button');
+                optionButtons.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-blue-950/40', 'hover:border-blue-500/50', 'cursor-pointer');
+                    btn.classList.add('cursor-default');
+                    if (idx === selectedIndex) {
+                        btn.classList.remove('border-slate-800', 'bg-slate-950');
+                        btn.classList.add('border-emerald-500/70', 'bg-emerald-950/40', 'text-emerald-200');
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                });
+
+                const feedbackCard = document.getElementById('feedbackCard');
+                const feedbackText = document.getElementById('feedbackText');
+                feedbackText.textContent = qData.feedback;
+                feedbackCard.classList.remove('hidden');
+                updateProgressBar();
+            } else {
+                playSound('wrong');
+                const container = document.getElementById('quizContainer');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 500);
+            }
+        }
+
+        function advanceQuizQuestion() {
+            playSound('click');
+            currentQuizIndex++;
+            answeredCurrentQuiz = false;
+            updateProgressBar();
+            if (currentQuizIndex >= preparedQuizQuestions.length) {
+                showVictory();
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const scoreText = document.getElementById('scoreText');
+            const totalQuiz = preparedQuizQuestions.length || quizQuestions.length;
+            const completedQuiz = currentQuizIndex + (answeredCurrentQuiz ? 1 : 0);
+            const pct = currentStage === 1
+                ? Math.round((stage1Matches / actors.length) * 50)
+                : 50 + Math.round((completedQuiz / totalQuiz) * 50);
+            progressBar.style.width = `${pct}%`;
+            scoreText.textContent = `SINCRONIZACIÓN: ${pct}%`;
+        }
+
+        function showVictory() {
+            playSound('win');
+            document.getElementById('coalitionCountSummary').textContent = `${preparedQuizQuestions.length} / ${preparedQuizQuestions.length}`;
+            document.getElementById('victoryModal').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function copySecretCode() {
+            playSound('click');
+            const code = document.getElementById('secretCode').innerText;
+            const copyBtn = document.getElementById('copyBtn');
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>¡Copiado!</span>`;
+                copyBtn.classList.replace('bg-emerald-700', 'bg-blue-600');
+                setTimeout(() => {
+                    copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copiar token</span>`;
+                    copyBtn.classList.replace('bg-blue-600', 'bg-emerald-700');
+                }, 2000);
+            } catch (err) {}
+            document.body.removeChild(tempInput);
+        }
+
+        function resetGame() {
+            playSound('click');
+            currentStage = 1;
+            selectedActorId = null;
+            stage1Matches = 0;
+            currentQuizIndex = 0;
+            answeredCurrentQuiz = false;
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('stage1').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = 'Fase 1: Mapeo de Nodos y Referentes';
+            initStage1();
+        }
+
+        window.onload = initStage1;
+    </script>
+</body>
+</html>
