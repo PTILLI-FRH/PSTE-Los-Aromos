@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación 4: Articulación Teórica - Los Aromos</title>
+    <script src="gate.js" data-station="4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #020617;
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .terminal-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #1e293b;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.08);
+        }
+
+        .glass-panel {
+            background: rgba(2, 6, 23, 0.96);
+            border: 2px solid #10b981;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.25);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+
+        @keyframes pulse-success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .animate-success { animation: pulse-success 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <header class="terminal-card border-b-2 border-sky-500/40 py-4 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-sky-950 text-sky-400 border border-sky-500/40 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl">
+                    <i class="fa-solid fa-diagram-project"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-semibold tracking-widest uppercase text-sky-400/80">ST_04 • Operación Territorio FRH</span>
+                    <h1 class="text-lg sm:text-2xl font-bold text-white leading-tight">Estación 4: Articulación Teórica</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="panel_comando.html" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-sky-500/60 text-slate-300 hover:text-sky-300 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Panel
+                </a>
+                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-sky-300 px-3 py-1.5 rounded-lg border border-sky-500/40 transition text-xs">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                    <span id="soundLabel">Sonido: ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full p-4 sm:p-6 flex-grow flex flex-col justify-center">
+
+        <!-- Barra de progreso -->
+        <div class="terminal-card rounded-2xl p-4 mb-6">
+            <div class="flex justify-between items-center gap-2 mb-2">
+                <span id="stageBadge" class="text-[11px] font-bold uppercase tracking-wider text-sky-300 bg-sky-950/70 border border-sky-500/30 px-3 py-1 rounded-full">
+                    Fase 1: Clasificación de Límites Territoriales
+                </span>
+                <span id="scoreText" class="text-xs font-bold text-slate-400">Progreso: 0%</span>
+            </div>
+            <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-500 to-emerald-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+        </div>
+
+        <!-- Fase 1 -->
+        <section id="stage1" class="space-y-6">
+            <div class="terminal-card p-5 rounded-2xl space-y-2">
+                <h2 class="text-base sm:text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-sky-400"></i> Desafío 1: Identificación de Límites Tecnológicos
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Clasificá cada tarjeta según el límite territorial que opera en Barrio Los Aromos antes de avanzar al simulador.
+                </p>
+                <p class="text-[11px] text-sky-300/90 bg-sky-950/40 border border-sky-500/20 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                    <strong class="uppercase">Marco de referencia (UTN FRH):</strong> enfoque sociotécnico y extensión crítica. Los sistemas técnicos no son neutros ni "resuelven solos" lo social; dependen de infraestructuras, acuerdos, saberes situados y sostenibilidad local.
+                </p>
+            </div>
+
+            <div id="cardDeckContainer" class="terminal-card p-6 rounded-2xl space-y-6">
+                <div id="cardDeck" class="bg-slate-950 p-5 rounded-xl border border-dashed border-sky-500/40 text-center space-y-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Tarjeta a clasificar:</span>
+                    <p id="currentCardText" class="font-bold text-white text-sm sm:text-base">Cargando...</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="categoriesGrid"></div>
+            </div>
+        </section>
+
+        <!-- Fase 2 -->
+        <section id="stage2" class="hidden space-y-6">
+            <div class="terminal-card p-5 rounded-2xl">
+                <h2 class="text-base sm:text-xl font-bold text-white mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-sky-400"></i> Desafío 2: Simulador de Impacto en Futuros Proyectos
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Analizá cada propuesta de innovación tecnológica para Barrio Los Aromos y elegí la estrategia que mitigue sus límites.
+                </p>
+            </div>
+
+            <div id="caseStudyContainer" class="terminal-card p-6 rounded-2xl space-y-4">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-sky-400 uppercase tracking-wider">
+                    <span id="caseNumberBadge" class="bg-sky-950 border border-sky-500/30 px-2.5 py-1 rounded-full">Caso 1 de 3</span>
+                </div>
+                <h3 id="caseTitle" class="text-lg font-bold text-white">...</h3>
+                <p id="caseDescription" class="text-xs sm:text-sm text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800">...</p>
+                <div class="space-y-3 pt-2" id="caseOptions"></div>
+            </div>
+        </section>
+
+        <!-- Fase 3 -->
+        <section id="stage3" class="hidden space-y-6">
+            <div class="terminal-card p-5 rounded-2xl">
+                <h2 class="text-base sm:text-xl font-bold text-white mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-file-pen text-sky-400"></i> Desafío 3: Constructor de Informe de Reflexión
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Sintetizá las conclusiones, descargá el informe breve del grupo y recién ahí revelá el código de la estación.
+                </p>
+            </div>
+
+            <div class="terminal-card p-6 rounded-2xl space-y-6">
+                <div class="space-y-6">
+                    <!-- Pregunta 1 -->
+                    <div>
+                        <p class="block text-xs font-bold text-sky-300 uppercase mb-3">
+                            1. ¿Qué límites encuentra el desarrollo de la tecnología en Los Aromos?
+                        </p>
+                        <div id="limitOptions" class="space-y-2.5">
+                            <button type="button" data-value="incorrect1" onclick="selectReportOption('limit', 'incorrect1', this)"
+                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Se concentra sobre todo en la falta de alfabetización digital inicial, asumiendo que una vez superada la adopción el sistema se estabiliza solo.
+                            </button>
+                            <button type="button" data-value="correct" onclick="selectReportOption('limit', 'correct', this)"
+                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Combina restricciones de infraestructura y brechas de acceso con la exigencia de sostener en el tiempo su operación y mantenimiento.
+                            </button>
+                            <button type="button" data-value="incorrect2" onclick="selectReportOption('limit', 'incorrect2', this)"
+                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Depende principalmente de la disponibilidad presupuestaria de arranque, ya que la estandarización técnica resuelve la mayor parte de la fricción local.
+                            </button>
+                            <div id="feedbackLimit" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 2 -->
+                    <div>
+                        <p class="block text-xs font-bold text-sky-300 uppercase mb-3">
+                            2. ¿De qué manera afecta esta situación el desarrollo de futuros proyectos?
+                        </p>
+                        <div id="impactOptions" class="space-y-2.5">
+                            <button type="button" data-value="incorrect1" onclick="selectReportOption('impact', 'incorrect1', this)"
+                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Conviene priorizar soluciones estandarizadas en línea para asegurar uniformidad operativa en todo el barrio y escalar más rápido los resultados.
+                            </button>
+                            <button type="button" data-value="incorrect2" onclick="selectReportOption('impact', 'incorrect2', this)"
+                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Sugiere posponer la incorporación de componentes digitales hasta que la totalidad de la infraestructura y los equipos domésticos estén actualizados.
+                            </button>
+                            <button type="button" data-value="correct" onclick="selectReportOption('impact', 'correct', this)"
+                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
+                                Requiere diseños adaptativos y cogestionados que articulen dispositivos digitales con canales presenciales y acuerdos de sostenimiento local.
+                            </button>
+                            <div id="feedbackImpact" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-1">
+                    <button type="button" id="downloadReportBtn" onclick="downloadBriefReport()" disabled class="w-full bg-slate-900 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>1. Descargar informe breve (.txt)</span>
+                    </button>
+
+                    <button type="button" id="finishReportBtn" onclick="submitReport()" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase">
+                        <span>2. Revelar Código TOKEN</span>
+                        <i class="fa-solid fa-key"></i>
+                    </button>
+
+                    <p id="reportStatusHint" class="text-[11px] text-slate-400 text-center">
+                        Seleccioná ambas respuestas correctas para habilitar la descarga del informe.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-4 text-[11px] text-slate-500 border-t border-slate-900">
+        Proyecto Territorial Los Aromos • Estación 4
+    </footer>
+
+    <!-- Modal de victoria -->
+    <div id="victoryModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center animate-success max-h-[90vh] overflow-y-auto">
+            <div class="w-16 h-16 bg-emerald-950 border border-emerald-500/50 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fa-solid fa-award"></i>
+            </div>
+
+            <h2 class="text-2xl font-bold text-emerald-400 mb-1 uppercase">¡Misión Validada!</h2>
+            <p class="text-xs text-slate-300 mb-4">Completaste el análisis crítico de la Estación 4: Articulación Teórica.</p>
+
+            <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 mb-5">
+                <span class="block text-[10px] font-semibold uppercase tracking-widest text-emerald-400/80 mb-1">Palabra Clave Secreta:</span>
+                <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 tracking-widest my-2 select-all" id="secretCode">TEORIA</div>
+                <button onclick="copySecretCode()" id="copyBtn" class="mt-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 px-4 rounded-lg transition inline-flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar código</span>
+                </button>
+            </div>
+
+            <div class="text-left bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-xs space-y-2 mb-6 text-slate-300">
+                <h4 class="font-bold text-sky-400 border-b border-slate-800 pb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-check"></i> Síntesis Reflexiva Guardada:
+                </h4>
+                <p>• <strong class="text-white">Límites:</strong> Conectividad, brechas generacionales y sostenibilidad económica.</p>
+                <p>• <strong class="text-white">Estrategia:</strong> Proyectos híbridos, participativos y adaptados a Los Aromos.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <a href="panel_comando.html" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-4 rounded-xl transition text-xs uppercase text-center">
+                    Volver al Panel
+                </a>
+                <button onclick="resetGame()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-4 rounded-xl border border-slate-700 transition text-xs uppercase">
+                    Reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(850, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(160, now + 0.12);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const nOsc = audioCtx.createOscillator();
+                        const nGain = audioCtx.createGain();
+                        nOsc.connect(nGain); nGain.connect(audioCtx.destination);
+                        nOsc.type = 'sine';
+                        nOsc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        nGain.gain.setValueAtTime(0.16, now + idx * 0.12);
+                        nGain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+                        nOsc.start(now + idx * 0.12); nOsc.stop(now + idx * 0.12 + 0.3);
+                    });
+                }
+            } catch (_) {}
+        }
+
+        function toggleSound() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = 'Sonido: ON';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                label.textContent = 'Sonido: OFF';
+            }
+        }
+
+        const stage1Categories = [
+            { id: 'infra', title: 'Infraestructura y Conectividad', icon: 'fa-wifi' },
+            { id: 'social', title: 'Brecha Digital y Social', icon: 'fa-users-slash' },
+            { id: 'econ', title: 'Económico y Sostenibilidad', icon: 'fa-coins' },
+            { id: 'local', title: 'Pertinencia Local vs Recetas Genéricas', icon: 'fa-earth-americas' }
+        ];
+
+        const stage1Cards = [
+            { text: 'Falta de tendido de fibra óptica y señal móvil inestable cerca del arroyo.', cat: 'infra' },
+            { text: 'Adultos mayores sin alfabetización digital para usar plataformas de trámites.', cat: 'social' },
+            { text: 'Servidores y licencias costosas que la comuna no puede mantener en el tiempo.', cat: 'econ' },
+            { text: 'Aplicar una app prediseñada de otro país que ignora cómo se comunican en el barrio.', cat: 'local' }
+        ];
+
+        const stage2Cases = [
+            {
+                title: 'Proyecto 1: App Móvil para Alertas Comunitarias',
+                desc: 'Se propone crear una App exclusiva para reportar anegamientos y emergencias en Los Aromos. Sin embargo, no todos los vecinos tienen smartphones compatibles o datos móviles.',
+                options: [
+                    {
+                        text: 'Rediseño con convenios de datos cero (zero-rating) y puntos de carga en la Sociedad de Fomento para sostener el canal digital.',
+                        correct: false
+                    },
+                    {
+                        text: 'Articular alertas digitales con referentes de manzana y señales sonoras barriales, manteniendo protocolos de aviso sin conectividad.',
+                        correct: true
+                    },
+                    {
+                        text: 'Implementar la App en su fase piloto y complementar con talleres de alfabetización digital para cerrar la brecha en el mediano plazo.',
+                        correct: false
+                    }
+                ]
+            },
+            {
+                title: 'Proyecto 2: Asamblea Vecinal 100% Virtual',
+                desc: 'Para discutir las obras del arroyo, se convoca a un plenario únicamente a través de una plataforma de videoconferencia.',
+                options: [
+                    {
+                        text: 'Sostener la videoconferencia abierta con formulario previo de consultas y grabar el encuentro para publicarlo en redes barriales.',
+                        correct: false
+                    },
+                    {
+                        text: 'Convocar a un plenario presencial en la Sociedad de Fomento con transmisión en vivo y registro de intervenciones asistidas para quienes no puedan asistir.',
+                        correct: true
+                    },
+                    {
+                        text: 'Realizar una consulta vinculante por encuesta digital segmentada por manzana para resolver la traza sin extender el debate.',
+                        correct: false
+                    }
+                ]
+            },
+            {
+                title: 'Proyecto 3: Sensores de Monitoreo del Arroyo',
+                desc: 'Una entidad propone instalar sensores digitales importados para medir el nivel del agua, pero los repuestos son muy costosos.',
+                options: [
+                    {
+                        text: 'Firmar un comodato con la entidad proveedora para instalar los equipos y delegar su reposición a futuros convenios interinstitucionales.',
+                        correct: false
+                    },
+                    {
+                        text: 'Combinar marcas de referencia y reglas de lectura comunitarias con dispositivos de bajo costo reparables en el territorio.',
+                        correct: true
+                    },
+                    {
+                        text: 'Solicitar una única partida extraordinaria para comprar dos unidades de respaldo y capacitar a un técnico externo en calibración.',
+                        correct: false
+                    }
+                ]
+            }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function shuffleContainerChildren(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const feedbackBox = container.querySelector('[id^="feedback"]');
+            const buttons = Array.from(container.querySelectorAll('button'));
+            shuffleArray(buttons).forEach(btn => container.appendChild(btn));
+            if (feedbackBox) container.appendChild(feedbackBox);
+        }
+
+        let stage1CurrentIdx = 0;
+        let stage2CurrentCaseIdx = 0;
+        let stage2ShuffledCases = [];
+        let currentStage = 1;
+        let reportDownloaded = false;
+        let selectedLimit = { value: '', text: '' };
+        let selectedImpact = { value: '', text: '' };
+
+        function prepareStage2Cases() {
+            stage2ShuffledCases = stage2Cases.map(c => ({
+                ...c,
+                options: shuffleArray(c.options)
+            }));
+        }
+
+        function renderStage1Card() {
+            if (stage1CurrentIdx >= stage1Cards.length) {
+                transitionToStage2();
+                return;
+            }
+            document.getElementById('currentCardText').textContent = stage1Cards[stage1CurrentIdx].text;
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = stage1Categories.map(cat => `
+                <button onclick="checkStage1Answer('${cat.id}')" class="p-4 rounded-xl border border-slate-700 bg-slate-950 hover:bg-sky-950/60 hover:border-sky-400 transition flex items-center gap-3 text-left group">
+                    <div class="w-10 h-10 rounded-xl bg-sky-950 text-sky-400 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-slate-950 flex items-center justify-center text-base flex-shrink-0 transition">
+                        <i class="fa-solid ${cat.icon}"></i>
+                    </div>
+                    <span class="font-bold text-xs text-slate-200 group-hover:text-white">${cat.title}</span>
+                </button>
+            `).join('');
+            updateProgressBar();
+        }
+
+        function checkStage1Answer(selectedCatId) {
+            if (selectedCatId === stage1Cards[stage1CurrentIdx].cat) {
+                playSound('correct');
+                stage1CurrentIdx++;
+                renderStage1Card();
+            } else {
+                playSound('wrong');
+                const container = document.getElementById('cardDeckContainer');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 500);
+            }
+        }
+
+        function transitionToStage2() {
+            currentStage = 2;
+            document.getElementById('stage1').classList.add('hidden');
+            document.getElementById('stage2').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = 'Fase 2: Simulador de Impacto en Proyectos';
+            renderStage2Case();
+            updateProgressBar();
+        }
+
+        function renderStage2Case() {
+            if (stage2CurrentCaseIdx >= stage2ShuffledCases.length) {
+                transitionToStage3();
+                return;
+            }
+            const c = stage2ShuffledCases[stage2CurrentCaseIdx];
+            document.getElementById('caseNumberBadge').textContent = `Caso ${stage2CurrentCaseIdx + 1} de ${stage2ShuffledCases.length}`;
+            document.getElementById('caseTitle').textContent = c.title;
+            document.getElementById('caseDescription').textContent = c.desc;
+
+            document.getElementById('caseOptions').innerHTML = c.options.map(opt => `
+                <button onclick="checkStage2Answer(${opt.correct})" class="w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:bg-sky-950/60 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition flex items-center justify-between gap-3">
+                    <span>${opt.text}</span>
+                    <i class="fa-solid fa-chevron-right text-sky-400 flex-shrink-0"></i>
+                </button>
+            `).join('');
+            updateProgressBar();
+        }
+
+        function checkStage2Answer(isCorrect) {
+            if (isCorrect) {
+                playSound('correct');
+                stage2CurrentCaseIdx++;
+                renderStage2Case();
+            } else {
+                playSound('wrong');
+                const container = document.getElementById('caseStudyContainer');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 500);
+            }
+        }
+
+        function transitionToStage3() {
+            currentStage = 3;
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('stage3').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = 'Fase 3: Constructor de Informe Reflexivo';
+            checkReportValidity();
+            updateProgressBar();
+        }
+
+        const REPORT_FEEDBACK = {
+            limit: {
+                correct: {
+                    tone: 'ok',
+                    text: 'Coherente con el enfoque sociotécnico: contempla infraestructura, acceso y sostenimiento operativo en el tiempo.'
+                },
+                incorrect1: {
+                    tone: 'warn',
+                    text: 'Revisión pendiente: el diagnóstico se queda en la capacitación inicial y no aborda qué pasa después con la red y el mantenimiento.'
+                },
+                incorrect2: {
+                    tone: 'warn',
+                    text: 'Revisión pendiente: prioriza el arranque técnico, pero deja sin resolver la continuidad territorial frente a brechas de uso.'
+                }
+            },
+            impact: {
+                correct: {
+                    tone: 'ok',
+                    text: 'Coherente con el PSTE: articula dispositivos, presencialidad y acuerdos locales sin depender de un único soporte.'
+                },
+                incorrect1: {
+                    tone: 'warn',
+                    text: 'Revisión pendiente: la estandarización remota suele ampliar exclusiones en contextos con conectividad desigual.'
+                },
+                incorrect2: {
+                    tone: 'warn',
+                    text: 'Revisión pendiente: congelar todo hasta lograr homogeneidad plena posterga respuestas situadas que el barrio ya necesita.'
+                }
+            }
+        };
+
+        function renderReportFeedback(group, value) {
+            const box = document.getElementById(group === 'limit' ? 'feedbackLimit' : 'feedbackImpact');
+            const container = document.getElementById(group === 'limit' ? 'limitOptions' : 'impactOptions');
+            const entry = REPORT_FEEDBACK[group]?.[value];
+            if (!box || !entry) return;
+
+            box.classList.remove('hidden');
+            if (entry.tone === 'ok') {
+                playSound('correct');
+                box.className = 'mt-3 p-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 text-xs leading-relaxed';
+                box.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>${entry.text}`;
+            } else {
+                playSound('wrong');
+                box.className = 'mt-3 p-3 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs leading-relaxed';
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${entry.text}`;
+                container?.classList.add('animate-shake');
+                setTimeout(() => container?.classList.remove('animate-shake'), 450);
+            }
+        }
+
+        function selectReportOption(group, value, btn) {
+            const selector = group === 'limit' ? '.report-opt-limit' : '.report-opt-impact';
+            document.querySelectorAll(selector).forEach(el => {
+                el.classList.remove('border-sky-400', 'bg-sky-950/60', 'text-white', 'border-emerald-500/60', 'border-amber-500/60');
+                el.classList.add('border-slate-700', 'bg-slate-950', 'text-slate-200');
+            });
+
+            btn.classList.remove('border-slate-700', 'bg-slate-950', 'text-slate-200');
+            btn.classList.add(
+                value === 'correct' ? 'border-emerald-500/60' : 'border-amber-500/60',
+                'bg-sky-950/60',
+                'text-white'
+            );
+
+            const payload = { value, text: btn.textContent.trim() };
+            if (group === 'limit') selectedLimit = payload;
+            else selectedImpact = payload;
+
+            renderReportFeedback(group, value);
+            reportDownloaded = false;
+            checkReportValidity();
+            updateProgressBar();
+        }
+
+        function checkReportValidity() {
+            const validSelections =
+                selectedLimit.value === 'correct' &&
+                selectedImpact.value === 'correct';
+
+            const dlBtn = document.getElementById('downloadReportBtn');
+            const finishBtn = document.getElementById('finishReportBtn');
+            const hint = document.getElementById('reportStatusHint');
+
+            if (validSelections) {
+                dlBtn.disabled = false;
+                dlBtn.className = 'w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase';
+            } else {
+                dlBtn.disabled = true;
+                dlBtn.className = 'w-full bg-slate-900 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase';
+            }
+
+            if (validSelections && reportDownloaded) {
+                finishBtn.disabled = false;
+                finishBtn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase';
+                hint.textContent = 'Informe descargado. Ya podés revelar el código TOKEN.';
+                hint.className = 'text-[11px] text-emerald-400 text-center';
+            } else {
+                finishBtn.disabled = true;
+                finishBtn.className = 'w-full bg-slate-800 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase';
+                hint.textContent = validSelections
+                    ? 'Descargá el informe breve (.txt) para habilitar el código TOKEN.'
+                    : 'Seleccioná ambas respuestas correctas para habilitar la descarga del informe.';
+                hint.className = 'text-[11px] text-slate-400 text-center';
+            }
+        }
+
+        function downloadBriefReport() {
+            if (selectedLimit.value !== 'correct' || selectedImpact.value !== 'correct') return;
+
+            const fecha = new Date().toLocaleString('es-AR');
+            const contenido = [
+                'OPERACIÓN TERRITORIO FRH — INFORME BREVE ESTACIÓN 4',
+                `Fecha: ${fecha}`,
+                '------------------------------------------------------------',
+                '1. Límites tecnológicos en Barrio Los Aromos:',
+                `   ${selectedLimit.text}`,
+                '',
+                '2. Impacto en futuros proyectos:',
+                `   ${selectedImpact.text}`,
+                '',
+                'Marco: Enfoque sociotécnico y extensión crítica (UTN FRH).'
+            ].join('\n');
+
+            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'informe_estacion4_los_aromos.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            reportDownloaded = true;
+            playSound('click');
+            checkReportValidity();
+            updateProgressBar();
+        }
+
+        function submitReport() {
+            if (!reportDownloaded) return;
+            playSound('win');
+            updateProgressBar();
+            document.getElementById('victoryModal').classList.remove('hidden');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const scoreText = document.getElementById('scoreText');
+            let progressPercent = 0;
+
+            if (currentStage === 1) {
+                progressPercent = Math.round((stage1CurrentIdx / stage1Cards.length) * 33);
+            } else if (currentStage === 2) {
+                progressPercent = 33 + Math.round((stage2CurrentCaseIdx / stage2Cases.length) * 33);
+            } else if (currentStage === 3) {
+                const ok = selectedLimit.value === 'correct' && selectedImpact.value === 'correct';
+                progressPercent = ok && reportDownloaded ? 100 : 80;
+            }
+            progressBar.style.width = `${progressPercent}%`;
+            scoreText.textContent = `Progreso: ${progressPercent}%`;
+        }
+
+        function copySecretCode() {
+            playSound('click');
+            const code = document.getElementById('secretCode').innerText;
+            const btn = document.getElementById('copyBtn');
+            navigator.clipboard?.writeText(code).catch(() => {});
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>¡Copiado!</span>`;
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copiar código</span>`;
+            }, 2000);
+        }
+
+        function initStation4() {
+            prepareStage2Cases();
+            shuffleContainerChildren('limitOptions');
+            shuffleContainerChildren('impactOptions');
+            renderStage1Card();
+        }
+
+        function resetGame() {
+            playSound('click');
+            stage1CurrentIdx = 0;
+            stage2CurrentCaseIdx = 0;
+            currentStage = 1;
+            reportDownloaded = false;
+            selectedLimit = { value: '', text: '' };
+            selectedImpact = { value: '', text: '' };
+
+            document.getElementById('feedbackLimit')?.classList.add('hidden');
+            document.getElementById('feedbackImpact')?.classList.add('hidden');
+            document.querySelectorAll('.report-opt-limit, .report-opt-impact').forEach(el => {
+                el.classList.remove('border-sky-400', 'bg-sky-950/60', 'text-white', 'border-emerald-500/60', 'border-amber-500/60');
+                el.classList.add('border-slate-700', 'bg-slate-950', 'text-slate-200');
+            });
+
+            checkReportValidity();
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('stage3').classList.add('hidden');
+            document.getElementById('stage2').classList.add('hidden');
+            document.getElementById('stage1').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = 'Fase 1: Clasificación de Límites Territoriales';
+            initStation4();
+        }
+
+        window.onload = initStation4;
+    </script>
+</body>
+</html>
