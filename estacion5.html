@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación 5: Prototipo Social — Barrio Los Aromos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.06), transparent 40%),
+                linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .terminal-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        .card-hover {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        @keyframes pulse-success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-success {
+            animation: pulse-success 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-sky-400/25">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3.5 w-full sm:w-auto">
+                <div class="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-400/40 text-sky-400 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(56,189,248,0.15)]">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-sky-400/90">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>PSTE-2026 // Barrio Los Aromos</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-100 leading-tight truncate">
+                        Estación 5: Prototipo Social
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-sky-300 px-3.5 py-1.5 rounded-lg border border-sky-400/30 transition text-xs font-mono">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                    <span id="soundLabel">AUDIO: ON</span>
+                </button>
+                <button onclick="resetGame()" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 transition text-xs font-mono" title="Reiniciar estación">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">REINICIAR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 flex-grow space-y-6">
+
+        <div class="terminal-panel rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="stageBadge" class="font-mono text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-md border border-sky-400/30">
+                        FASE 1/3 // Selección de Intervenciones
+                    </span>
+                    <span id="stageSubBadge" class="text-xs text-slate-400">
+                        Filtrá propuestas claras, factibles y con participación local
+                    </span>
+                </div>
+                <span id="scoreText" class="font-mono text-xs font-bold text-sky-400 shrink-0">PROGRESO: 0%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-500 via-sky-400 to-cyan-300 h-full w-0 transition-all duration-500 ease-out shadow-[0_0_12px_rgba(56,189,248,0.6)]"></div>
+            </div>
+        </div>
+
+        <div id="feedbackBanner" class="hidden rounded-xl p-3.5 text-xs sm:text-sm border flex items-start gap-3 transition-all"></div>
+
+        <section id="level1" class="space-y-5">
+            <div class="terminal-panel rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-sky-400"></i>
+                            Mesa de Filtrado: Propuestas de Intervención
+                        </h2>
+                        <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
+                            Elegí exactamente <strong class="text-sky-300">3 propuestas</strong> que sean <em>concretas, factibles para la escala de Barrio Los Aromos y con impacto directo</em>. Descartá las ambiguas, inviables o impuestas sin consulta vecinal.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                        <div class="font-mono text-xs text-slate-300">
+                            SELECCIÓN: <span id="selectedCount" class="text-sky-400 font-bold text-sm">0</span> / 3
+                        </div>
+                        <button id="validateL1Btn" onclick="validateLevel1()" disabled class="bg-slate-800 text-slate-500 font-mono font-bold px-4 py-2 rounded-lg text-xs uppercase tracking-wider border border-slate-700 transition cursor-not-allowed">
+                            Confirmar <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="postitsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <section id="level2" class="hidden space-y-5">
+            <div class="terminal-panel rounded-2xl p-5 sm:p-6">
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 mb-1.5">
+                    <i class="fa-solid fa-puzzle-piece text-sky-400"></i>
+                    Ensamblaje del Prototipo Social
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Para cada una de las <strong class="text-sky-300">3 propuestas que seleccionaste</strong>, asociá el <strong class="text-slate-100">Objetivo Territorial</strong> y la <strong class="text-slate-100">Herramienta Comunitaria</strong> coherentes con la evidencia del barrio.
+                </p>
+            </div>
+
+            <div id="assemblyContainer" class="space-y-4"></div>
+
+            <button id="validateL2Btn" onclick="validateLevel2()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold uppercase tracking-wider py-3.5 px-6 rounded-xl transition shadow-[0_0_24px_rgba(56,189,248,0.2)] flex items-center justify-center gap-2 text-xs sm:text-sm">
+                <span>Validar Ensamblaje del Prototipo</span>
+                <i class="fa-solid fa-circle-check"></i>
+            </button>
+        </section>
+
+        <section id="level3" class="hidden space-y-5">
+            <div class="terminal-panel rounded-2xl p-5 sm:p-6">
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 mb-1.5">
+                    <i class="fa-solid fa-shield-halved text-sky-400"></i>
+                    Validación Territorial: Viabilidad y Sostenibilidad
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Tomá decisiones estratégicas para que el prototipo sea apropiado por la comunidad de Los Aromos y se sostenga en el tiempo.
+                </p>
+            </div>
+
+            <div id="quizContainer" class="terminal-panel rounded-2xl p-5 sm:p-7 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="quizStepBadge" class="font-mono text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-md border border-sky-400/30">
+                        Decisión 1 de 3
+                    </span>
+                    <span class="font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                        Criterio: Apropiación comunitaria
+                    </span>
+                </div>
+
+                <div id="quizVisualSlot" class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950/70"></div>
+
+                <h3 id="quizQuestion" class="text-base sm:text-lg font-bold text-white leading-snug">...</h3>
+
+                <div id="quizOptions" class="space-y-3"></div>
+
+                <div id="quizFeedbackBox" class="hidden rounded-xl p-4 border space-y-3">
+                    <div id="quizFeedbackText" class="text-xs sm:text-sm leading-relaxed"></div>
+                    <button id="quizNextBtn" onclick="nextL3Question()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-lg transition inline-flex items-center gap-2">
+                        Continuar <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 py-4 px-4 text-center">
+        <p class="font-mono text-[11px] text-slate-500 tracking-wide">
+            OPERACIÓN TERRITORIO // BARRIO LOS AROMOS · UTN FRH — ESTACIÓN 5: PROTOTIPO SOCIAL
+        </p>
+    </footer>
+
+    <div id="victoryModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="terminal-panel max-w-xl w-full rounded-2xl p-6 sm:p-8 shadow-2xl border border-sky-400/40 animate-success max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 bg-sky-500/15 border border-sky-400/40 text-sky-400 rounded-2xl flex items-center justify-center mx-auto text-3xl shadow-[0_0_25px_rgba(56,189,248,0.2)]">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <span class="inline-block font-mono text-[11px] uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-0.5 rounded">
+                    Estación 5 Sincronizada
+                </span>
+                <h2 class="text-2xl font-bold text-white">¡Prototipo Social Validado!</h2>
+                <p class="text-sm text-slate-300">
+                    Completaste el diseño y la validación de viabilidad de las 3 intervenciones para Barrio Los Aromos.
+                </p>
+            </div>
+
+            <div class="bg-slate-950 border border-sky-400/40 rounded-xl p-4 text-center space-y-2">
+                <span class="block font-mono text-[11px] font-bold uppercase tracking-widest text-sky-400">
+                    Token de acceso — Estación 5
+                </span>
+                <div id="secretCode" class="text-3xl sm:text-4xl font-extrabold text-white tracking-[0.22em] font-mono select-all py-1">
+                    PROPUESTA
+                </div>
+                <button onclick="copySecretCode()" id="copyCodeBtn" class="text-xs bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold py-2 px-5 rounded-lg transition inline-flex items-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copiar token</span>
+                </button>
+            </div>
+
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
+                <h4 class="font-mono font-bold text-sky-300 uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract"></i> Ficha del Prototipo Armado
+                </h4>
+                <div id="summaryList" class="space-y-3 text-slate-300 leading-relaxed"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <button onclick="copyPrototypeSummary()" id="copySummaryBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-sky-300 font-mono font-bold py-3 px-4 rounded-xl transition border border-sky-400/30 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-share-nodes"></i> Copiar Ficha
+                </button>
+                <button onclick="resetGame()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-slate-200 font-mono font-bold py-3 px-4 rounded-xl transition border border-slate-700 text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioEnabled = true;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'select') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(145, now + 0.12);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        g.gain.setValueAtTime(0.16, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.28);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.28);
+                    });
+                }
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
+
+        function toggleSound() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (audioEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = 'AUDIO: ON';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                label.textContent = 'AUDIO: OFF';
+            }
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function toggleVideoMute(btn) {
+            const container = btn.closest('.relative');
+            const video = container ? container.querySelector('video') : null;
+            if (!video) return;
+            video.muted = !video.muted;
+            const icon = btn.querySelector('i');
+            const text = btn.querySelector('span');
+            if (video.muted) {
+                icon.className = 'fa-solid fa-volume-xmark';
+                text.textContent = 'SONIDO OFF';
+            } else {
+                icon.className = 'fa-solid fa-volume-high';
+                text.textContent = 'SONIDO ON';
+            }
+        }
+
+        function renderVisualSlot(imgPath, iconClass, tag, caption, videoPath = "") {
+            const mediaHtml = videoPath
+                ? `<video src="${videoPath}" poster="${imgPath || ''}" autoplay loop muted playsinline controls preload="metadata" class="w-full h-full object-cover opacity-95" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"></video>`
+                : `<img src="${imgPath}" alt="${caption}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">`;
+
+            const audioBtnHtml = videoPath
+                ? `<button type="button" onclick="event.stopPropagation(); toggleVideoMute(this)" class="absolute bottom-2.5 right-3 z-10 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-slate-950/90 hover:bg-slate-900 border border-sky-400/40 text-sky-300 flex items-center gap-1.5 transition"><i class="fa-solid fa-volume-xmark"></i><span>SONIDO OFF</span></button>`
+                : '';
+
+            const heightClass = videoPath ? 'h-48 sm:h-56' : 'h-36 sm:h-40';
+
+            return `
+                <div class="relative ${heightClass} w-full bg-slate-950 border-b border-slate-800 overflow-hidden group">
+                    ${mediaHtml}
+                    <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950/60">
+                        <i class="${iconClass} text-2xl text-sky-400/80 mb-2"></i>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-sky-300/80">SLOT VISUAL // ${videoPath || imgPath}</span>
+                        <span class="text-xs text-slate-400 mt-1 max-w-xs">${caption}</span>
+                    </div>
+                    <span class="absolute bottom-2.5 left-3 z-10 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/85 border border-sky-400/30 text-sky-300 pointer-events-none">${tag}</span>
+                    ${audioBtnHtml}
+                </div>
+            `;
+        }
+
+        const level1Cards = [
+            { id: 1, text: "Instalar Puntos Limpios comunitarios con talleres de reciclaje participativo.", correct: true, category: "Sostenibilidad", tag: "RECURSO // ARROYO", icon: "fa-solid fa-recycle", image: "recursos/estacion5_puntos_limpios.png", caption: "Estación de separación de residuos junto al corredor del arroyo" },
+            { id: 2, text: "Construir un megaproyecto de autopista tecnológica costosa e irrealizable.", correct: false, category: "Infraestructura", tag: "PROPUESTA // ESCALA", icon: "fa-solid fa-road", image: "recursos/estacion5_megaproyecto.png", caption: "Obra vial de gran escala desproporcionada para el barrio", reason: "Es inviable para la escala, el presupuesto y las prioridades reales de Barrio Los Aromos." },
+            { id: 3, text: "Crear una Red Digital de Vecinos Alerta respaldada con pizarras físicas en el centro socio-comunitario.", correct: true, category: "Conectividad", tag: "RECURSO // RED HÍBRIDA", icon: "fa-solid fa-tower-broadcast", image: "recursos/estacion5_red_vecinal.png", caption: "Cartelera comunitaria integrada con avisos digitales vecinales" },
+            { id: 4, text: "Hacer algunas cosas para mejorar la zona cuando haya presupuesto libre.", correct: false, category: "Sin definir", tag: "PROPUESTA // BORRADOR", icon: "fa-regular fa-note-sticky", image: "recursos/estacion5_borrador_vago.png", caption: "Enunciado sin metas, responsables ni plazos verificables", reason: "Es ambigua: no define qué acción concreta, con quiénes ni cómo se evaluaría." },
+            { id: 5, text: "Implementar Talleres Semanales de Apoyo y Alfabetización Digital Comunitaria.", correct: true, category: "Educación", tag: "RECURSO // SOC. FOMENTO", icon: "fa-solid fa-chalkboard-user", image: "recursos/estacion5_alfabetizacion.png", caption: "Encuentro presencial de inclusión digital en la Sociedad de Fomento" },
+            { id: 6, text: "Digitalizar todo el municipio sin consultar a los habitantes de Los Aromos.", correct: false, category: "Gestión", tag: "PROPUESTA // UNILATERAL", icon: "fa-solid fa-ban", image: "recursos/estacion5_unilateral.png", caption: "Implementación tecnológica cerrada sin participación territorial", reason: "Carece de participación social local y arriesga profundizar la brecha de acceso." }
+        ];
+
+        const level2Data = [
+            {
+                ideaId: 1,
+                ideaTitle: "Puntos Limpios y Reciclaje Participativo",
+                tag: "SOSTENIBILIDAD // ARROYO",
+                icon: "fa-solid fa-recycle",
+                image: "recursos/estacion5_puntos_limpios.png",
+                caption: "Articulación con cooperativas y vecinos para la gestión de residuos",
+                goals: [
+                    { id: "g1", text: "Reducir el vuelco en la ribera del arroyo y consolidar circuitos de recupero con actores locales.", correct: true },
+                    { id: "g2", text: "Maximizar el tonelaje recolectado mediante compactación en camión municipal sin clasificar en origen.", correct: false }
+                ],
+                tools: [
+                    { id: "t1", text: "Contenedores diferenciados en nodos barriales + jornadas de clasificación con recicladores.", correct: true },
+                    { id: "t2", text: "Campana soterrada automatizada con llave RFID licenciada a un operador externo.", correct: false }
+                ]
+            },
+            {
+                ideaId: 3,
+                ideaTitle: "Red Vecinal de Alertas Híbrida",
+                tag: "CONECTIVIDAD // INCLUSIÓN",
+                icon: "fa-solid fa-tower-broadcast",
+                image: "recursos/estacion5_red_vecinal.png",
+                caption: "Canales digitales y físicos para no excluir a ningún vecino",
+                goals: [
+                    { id: "g1", text: "Sostener avisos operativos y preventivos asegurando cobertura en hogares sin datos ni smartphone.", correct: true },
+                    { id: "g2", text: "Centralizar todos los reportes en un portal web georreferenciado para agilizar métricas oficiales.", correct: false }
+                ],
+                tools: [
+                    { id: "t1", text: "Grupo de difusión moderado + carteleras actualizadas en Sociedad de Fomento y comercios.", correct: true },
+                    { id: "t2", text: "Bot automático con validación por app y lectura de QR en cada esquina.", correct: false }
+                ]
+            },
+            {
+                ideaId: 5,
+                ideaTitle: "Talleres de Alfabetización Digital",
+                tag: "EDUCACIÓN // BRECHA DIGITAL",
+                icon: "fa-solid fa-chalkboard-user",
+                image: "recursos/estacion5_alfabetizacion.png",
+                caption: "Acompañamiento presencial para adultos mayores y jóvenes",
+                goals: [
+                    { id: "g1", text: "Construir autonomía en trámites, salud y trabajo mediado sin desplazar espacios de encuentro.", correct: true },
+                    { id: "g2", text: "Certificar competencias ofimáticas estándar para acelerar la inserción laboral en plataformas.", correct: false }
+                ],
+                tools: [
+                    { id: "t1", text: "Mesas presenciales con equipos compartidos, duplas intergeneracionales y guías en papel.", correct: true },
+                    { id: "t2", text: "Campus asincrónico con videotutoriales autogestionados y evaluación en línea.", correct: false }
+                ]
+            }
+        ];
+
+        const level3Questions = [
+            {
+                    q: "Antes de poner en marcha el prototipo, ¿qué estrategia permitiría que las prioridades vecinales influyan efectivamente en su diseño?",
+
+                    image: "recursos/estacion5_asamblea.png",
+                    video: "recursos/estacion5_asamblea.mp4",
+                    icon: "fa-solid fa-people-group",
+
+                    tag: "ESCENARIO 1 // PARTICIPACIÓN",
+
+                    caption: "Jornada comunitaria abierta para co-diseñar prioridades en Los Aromos",
+
+                    feedbackOk: "¡Muy bien! La participación comunitaria no se limita a recoger opiniones. Requiere generar espacios de deliberación, construir acuerdos y establecer mecanismos para que los aportes vecinales incidan efectivamente en el diseño del prototipo.",
+
+                    feedbackErr: "La alternativa elegida contempla algún mecanismo de participación, pero ¿hasta qué punto permite que los vecinos intervengan en las decisiones? Revisá quién define las prioridades, cómo se procesan los aportes y qué posibilidades tiene la comunidad de modificar la propuesta.",
+
+                    options: [
+                        {
+                            text: "Realizar una consulta vecinal para identificar necesidades y utilizar los resultados como insumo para que el equipo técnico establezca las prioridades del prototipo.",
+                            correct: false
+                        },
+                        {
+                            text: "Organizar una jornada de trabajo con vecinos y actores institucionales para debatir prioridades, construir acuerdos y definir cómo incorporar los aportes al diseño.",
+                            correct: true
+                        },
+                        {
+                            text: "Presentar una versión preliminar del prototipo en un encuentro comunitario, recoger observaciones y dejar los ajustes finales a criterio del equipo técnico.",
+                            correct: false
+                        }
+                    ]
+                },
+          {
+                    q: "Una vez implementado el prototipo, ¿qué estrategia ofrecería mejores condiciones para sostener su funcionamiento y mantenimiento en el tiempo?",
+
+                    image: "recursos/estacion5_comite.png",
+                    video: "recursos/estacion5_comite.mp4",
+                    icon: "fa-solid fa-handshake-angle",
+
+                    tag: "ESCENARIO 2 // SOSTENIBILIDAD",
+
+                    caption: "Mesa de gestión local entre vecinos e instituciones del barrio",
+
+                    feedbackOk: "¡Muy bien! La sostenibilidad no depende únicamente de conseguir financiamiento inicial. Requiere construir acuerdos, distribuir responsabilidades y articular recursos comunitarios e institucionales que permitan sostener el funcionamiento del prototipo en el tiempo.",
+
+                    feedbackErr: "La estrategia seleccionada puede contribuir a sostener el proyecto, pero ¿qué ocurriría si disminuyen los recursos disponibles o cambian las condiciones iniciales? Revisá cómo se distribuyen las responsabilidades, quién garantiza el mantenimiento y qué capacidad tiene la comunidad para sostener la propuesta.",
+
+                    options: [
+                        {
+                            text: "Gestionar un convenio de financiamiento con una institución pública que cubra los costos operativos y de mantenimiento del prototipo durante sus primeros años.",
+                            correct: false
+                        },
+                        {
+                            text: "Organizar un sistema de aportes voluntarios y actividades comunitarias de recaudación para financiar el mantenimiento y las mejoras necesarias.",
+                            correct: false
+                        },
+                        {
+                            text: "Conformar una mesa de gestión entre vecinos e instituciones locales que acuerde responsabilidades, recursos disponibles y mecanismos de seguimiento del proyecto.",
+                            correct: true
+                        }
+                    ]
+                },
+           {
+                        q: "Durante la presentación del prototipo, algunos vecinos manifiestan dudas sobre su utilidad y posibles consecuencias. ¿Qué estrategia permitiría abordar estas preocupaciones y fortalecer la legitimidad de la propuesta?",
+
+                        image: "recursos/estacion5_dialogo.png",
+                        video: "recursos/estacion5_dialogo.mp4",
+                        icon: "fa-solid fa-comments",
+
+                        tag: "ESCENARIO 3 // LEGITIMIDAD",
+
+                        caption: "Instancia de diálogo para ajustar el prototipo en pequeña escala",
+
+                        feedbackOk: "¡Muy bien! La legitimidad de una intervención no se construye únicamente explicando sus beneficios. Requiere reconocer las preocupaciones comunitarias, generar espacios de diálogo y habilitar modificaciones a partir de la experiencia y los saberes territoriales. La implementación gradual permite evaluar resultados y construir confianza colectivamente.",
+
+                        feedbackErr: "La estrategia elegida puede contribuir a reducir la incertidumbre, pero ¿permite que las preocupaciones vecinales influyan realmente en la propuesta? Revisá si la comunidad participa solamente como receptora de información o si también puede intervenir en la evaluación y modificación del prototipo.",
+
+                        options: [
+        {
+            text: "Implementar una experiencia piloto de alcance limitado, acompañada de espacios de diálogo donde los vecinos puedan evaluar resultados y proponer ajustes antes de ampliar la intervención.",
+                                correct: true
+                            },
+                            {
+                                text: "Organizar encuentros informativos con especialistas para explicar el funcionamiento del prototipo, presentar sus beneficios y responder las inquietudes de los vecinos.",
+                                correct: false
+                            },
+                            {
+                                text: "Realizar una consulta comunitaria para identificar las principales preocupaciones y utilizar sus resultados para definir una estrategia de comunicación que facilite la aceptación del proyecto.",
+                                correct: false
+                            }
+                        ]
+                    }
+        ];
+
+        let currentLevel = 1, selectedL1Ids = [], l2Selections = {}, shuffledL1Cards = [], currentL3Idx = 0, l3Locked = false, currentL3Options = [];
+        let shuffledL2Orders = {};
+
+        function shuffleWithoutSameCorrectIndex(items) {
+            if (items.length <= 1) return [...items];
+            const originalCorrectIdx = items.findIndex(x => x.correct);
+            let shuffled = shuffle(items);
+            let attempts = 0;
+            while (shuffled.findIndex(x => x.correct) === originalCorrectIdx && attempts < 8) {
+                shuffled = shuffle(items);
+                attempts++;
+            }
+            return shuffled;
+        }
+
+        function prepareLevel2Orders() {
+            shuffledL2Orders = {};
+            level2Data.forEach(item => {
+                shuffledL2Orders[item.ideaId] = {
+                    goals: shuffleWithoutSameCorrectIndex(item.goals),
+                    tools: shuffleWithoutSameCorrectIndex(item.tools)
+                };
+            });
+        }
+
+        function showFeedback(type, message) {
+            const banner = document.getElementById('feedbackBanner');
+            banner.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-400/40', 'text-emerald-200', 'bg-amber-500/10', 'border-amber-400/40', 'text-amber-200', 'bg-rose-500/10', 'border-rose-400/40', 'text-rose-200');
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'warning' ? 'fa-triangle-exclamation text-amber-400' : 'fa-circle-xmark text-rose-400';
+            const cls = type === 'success' ? ['bg-emerald-500/10', 'border-emerald-400/40', 'text-emerald-200'] : type === 'warning' ? ['bg-amber-500/10', 'border-amber-400/40', 'text-amber-200'] : ['bg-rose-500/10', 'border-rose-400/40', 'text-rose-200'];
+            banner.classList.add(...cls);
+            banner.innerHTML = `<i class="fa-solid ${icon} mt-0.5"></i><div>${message}</div>`;
+        }
+
+        function hideFeedback() { document.getElementById('feedbackBanner').classList.add('hidden'); }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const scoreText = document.getElementById('scoreText');
+            let pct = 0;
+            if (currentLevel === 1) pct = Math.round((selectedL1Ids.length / 3) * 33);
+            else if (currentLevel === 2) {
+                const done = selectedL1Ids.filter(id => l2Selections[id]?.goalId && l2Selections[id]?.toolId).length;
+                pct = 33 + Math.round((done / 3) * 33);
+            } else if (currentLevel === 3) pct = 66 + Math.round((currentL3Idx / level3Questions.length) * 34);
+            progressBar.style.width = `${pct}%`;
+            scoreText.textContent = `PROGRESO: ${pct}%`;
+        }
+
+        function renderLevel1() {
+            const grid = document.getElementById('postitsGrid');
+            grid.innerHTML = shuffledL1Cards.map(card => {
+                const isSelected = selectedL1Ids.includes(card.id);
+                return `
+                    <article onclick="toggleSelectL1(${card.id})" class="card-hover cursor-pointer rounded-2xl overflow-hidden border flex flex-col justify-between ${isSelected ? 'bg-sky-950/60 border-sky-400 ring-1 ring-sky-400/60 shadow-[0_0_24px_rgba(56,189,248,0.18)]' : 'bg-slate-900/75 border-slate-800 hover:bg-slate-900'}">
+                        ${renderVisualSlot(card.image, card.icon, card.tag, card.caption)}
+                        <div class="p-4 flex flex-col flex-grow justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${isSelected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">FICHA #${card.id} · ${card.category}</span>
+                                <div class="w-5 h-5 rounded-full border flex items-center justify-center text-[10px] shrink-0 transition ${isSelected ? 'bg-sky-400 border-sky-400 text-slate-950' : 'border-slate-600 text-transparent'}"><i class="fa-solid fa-check"></i></div>
+                            </div>
+                            <p class="text-sm font-medium text-slate-100 leading-snug">${card.text}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            document.getElementById('selectedCount').textContent = selectedL1Ids.length;
+            const btn = document.getElementById('validateL1Btn');
+            btn.disabled = selectedL1Ids.length !== 3;
+            btn.className = selectedL1Ids.length === 3
+                ? "bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold px-4 py-2 rounded-lg text-xs uppercase tracking-wider transition cursor-pointer shadow-[0_0_15px_rgba(56,189,248,0.25)]"
+                : "bg-slate-800 text-slate-500 font-mono font-bold px-4 py-2 rounded-lg text-xs uppercase tracking-wider border border-slate-700 transition cursor-not-allowed";
+            updateProgressBar();
+        }
+
+        function toggleSelectL1(id) {
+            hideFeedback();
+            if (selectedL1Ids.includes(id)) { playSound('select'); selectedL1Ids = selectedL1Ids.filter(i => i !== id); }
+            else if (selectedL1Ids.length < 3) { playSound('select'); selectedL1Ids.push(id); }
+            else { playSound('wrong'); showFeedback('warning', 'Ya elegiste 3 propuestas. Desmarcá una antes de seleccionar otra.'); }
+            renderLevel1();
+        }
+
+        function validateLevel1() {
+            const invalidCards = selectedL1Ids.map(id => level1Cards.find(c => c.id === id)).filter(c => c && !c.correct);
+            if (invalidCards.length === 0 && selectedL1Ids.length === 3) {
+                playSound('correct');
+                showFeedback('success', 'Excelente filtrado: las 3 propuestas son concretas, factibles y cuentan con raíz territorial.');
+                currentLevel = 2;
+                document.getElementById('level1').classList.add('hidden');
+                document.getElementById('level2').classList.remove('hidden');
+                document.getElementById('stageBadge').textContent = "FASE 2/3 // Ensamblaje del Prototipo";
+                document.getElementById('stageSubBadge').textContent = "Conectá cada propuesta con su objetivo y herramienta";
+                renderLevel2();
+            } else {
+                playSound('wrong');
+                showFeedback('error', `Revisá tu selección antes de avanzar. ${invalidCards.map(c => `<strong>Ficha #${c.id}:</strong> ${c.reason}`).join(' ')}`);
+                const grid = document.getElementById('postitsGrid');
+                grid.classList.add('animate-shake');
+                setTimeout(() => grid.classList.remove('animate-shake'), 420);
+            }
+        }
+
+        function renderLevel2() {
+            const container = document.getElementById('assemblyContainer');
+            const selectedPrototypes = selectedL1Ids.map(id => level2Data.find(item => item.ideaId === id)).filter(Boolean);
+            container.innerHTML = selectedPrototypes.map((item, idx) => {
+                const currentSel = l2Selections[item.ideaId] || {};
+                const order = shuffledL2Orders[item.ideaId] || { goals: item.goals, tools: item.tools };
+                return `
+                    <div class="terminal-panel rounded-2xl overflow-hidden shadow-lg">
+                        <div class="grid grid-cols-1 lg:grid-cols-12">
+                            <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950/50 flex flex-col">
+                                ${renderVisualSlot(item.image, item.icon, item.tag, item.caption)}
+                                <div class="p-4 flex items-start gap-2.5">
+                                    <span class="w-6 h-6 rounded-md bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <h3 class="font-bold text-sm sm:text-base text-white leading-snug">${item.ideaTitle}</h3>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-8 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="block font-mono text-[10px] font-bold text-sky-400 uppercase tracking-wider">Objetivo Territorial</label>
+                                    <div class="space-y-2">
+                                        ${order.goals.map(g => `<button onclick="selectL2Option(${item.ideaId}, 'goal', '${g.id}')" class="w-full text-left p-3 rounded-xl border text-xs leading-relaxed transition flex items-start gap-2.5 ${currentSel.goalId === g.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-slate-950/60 border-slate-800 hover:border-slate-600 text-slate-300'}"><i class="fa-regular ${currentSel.goalId === g.id ? 'fa-circle-dot text-sky-400' : 'fa-circle text-slate-500'} mt-0.5 shrink-0"></i><span>${g.text}</span></button>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="block font-mono text-[10px] font-bold text-sky-400 uppercase tracking-wider">Herramienta Comunitaria</label>
+                                    <div class="space-y-2">
+                                        ${order.tools.map(t => `<button onclick="selectL2Option(${item.ideaId}, 'tool', '${t.id}')" class="w-full text-left p-3 rounded-xl border text-xs leading-relaxed transition flex items-start gap-2.5 ${currentSel.toolId === t.id ? 'bg-sky-500/15 border-sky-400 text-white' : 'bg-slate-950/60 border-slate-800 hover:border-slate-600 text-slate-300'}"><i class="fa-regular ${currentSel.toolId === t.id ? 'fa-circle-dot text-sky-400' : 'fa-circle text-slate-500'} mt-0.5 shrink-0"></i><span>${t.text}</span></button>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            updateProgressBar();
+        }
+
+        function selectL2Option(ideaId, type, optionId) {
+            playSound('select'); hideFeedback();
+            if (!l2Selections[ideaId]) l2Selections[ideaId] = {};
+            if (type === 'goal') l2Selections[ideaId].goalId = optionId;
+            if (type === 'tool') l2Selections[ideaId].toolId = optionId;
+            renderLevel2();
+        }
+
+        function validateLevel2() {
+            if (selectedL1Ids.some(id => !l2Selections[id]?.goalId || !l2Selections[id]?.toolId)) {
+                playSound('wrong'); showFeedback('warning', 'Completá el Objetivo Territorial y la Herramienta Comunitaria en las 3 propuestas antes de validar.'); return;
+            }
+            const allCorrect = selectedL1Ids.every(id => {
+                const item = level2Data.find(d => d.ideaId === id);
+                const sel = l2Selections[id];
+                return item.goals.find(x => x.id === sel.goalId)?.correct && item.tools.find(x => x.id === sel.toolId)?.correct;
+            });
+            if (allCorrect) {
+                playSound('correct');
+                showFeedback('success', 'Ensamblaje validado: objetivos y herramientas son coherentes con las necesidades de Barrio Los Aromos.');
+                currentLevel = 3;
+                document.getElementById('level2').classList.add('hidden');
+                document.getElementById('level3').classList.remove('hidden');
+                document.getElementById('stageBadge').textContent = "FASE 3/3 // Validación Territorial";
+                document.getElementById('stageSubBadge').textContent = "Respondé las 3 decisiones de viabilidad social";
+                renderLevel3();
+            } else {
+                playSound('wrong');
+                showFeedback('error', 'Hay al menos una asociación que no coincide con una intervención comunitaria factible. Revisá tus opciones.');
+                const container = document.getElementById('assemblyContainer');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 420);
+            }
+        }
+
+        function renderLevel3() {
+            if (currentL3Idx >= level3Questions.length) { finishGame(); return; }
+            l3Locked = false;
+            const qData = level3Questions[currentL3Idx];
+            currentL3Options = shuffleWithoutSameCorrectIndex(qData.options);
+            document.getElementById('quizStepBadge').textContent = `DECISIÓN ${currentL3Idx + 1} DE ${level3Questions.length}`;
+            document.getElementById('quizQuestion').textContent = qData.q;
+            document.getElementById('quizVisualSlot').innerHTML = renderVisualSlot(qData.image, qData.icon, qData.tag, qData.caption, qData.video || "");
+            document.getElementById('quizFeedbackBox').classList.add('hidden');
+            document.getElementById('quizOptions').innerHTML = currentL3Options.map((opt, idx) => `<button onclick="checkL3Answer(${idx})" id="l3-opt-${idx}" class="w-full text-left p-4 rounded-xl border border-slate-700 bg-slate-950/70 hover:bg-slate-900 hover:border-sky-400/60 text-slate-200 text-xs sm:text-sm transition flex items-center justify-between gap-3 group"><span>${opt.text}</span><i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-sky-400 transition shrink-0"></i></button>`).join('');
+            updateProgressBar();
+        }
+
+        function checkL3Answer(optIdx) {
+            if (l3Locked) return;
+            const qData = level3Questions[currentL3Idx];
+            const chosen = currentL3Options[optIdx];
+            const btn = document.getElementById(`l3-opt-${optIdx}`);
+            const fbBox = document.getElementById('quizFeedbackBox');
+            const fbText = document.getElementById('quizFeedbackText');
+            const nextBtn = document.getElementById('quizNextBtn');
+
+            if (chosen.correct) {
+                l3Locked = true; playSound('correct');
+                btn.className = "w-full text-left p-4 rounded-xl border border-emerald-400 bg-emerald-500/15 text-emerald-100 text-xs sm:text-sm transition flex items-center justify-between gap-3";
+                fbBox.className = "rounded-xl p-4 border border-emerald-400/40 bg-emerald-500/10 space-y-3";
+                fbText.innerHTML = `<strong class="text-emerald-300 font-mono uppercase text-[11px] block mb-1">Criterio correcto</strong>${qData.feedbackOk}`;
+                nextBtn.textContent = currentL3Idx === level3Questions.length - 1 ? "Ver Ficha y Token" : "Siguiente decisión";
+                nextBtn.className = "bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-lg transition inline-flex items-center gap-2";
+                fbBox.classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                btn.className = "w-full text-left p-4 rounded-xl border border-rose-400/70 bg-rose-500/10 text-rose-200 text-xs sm:text-sm transition flex items-center justify-between gap-3";
+                fbBox.className = "rounded-xl p-4 border border-rose-400/40 bg-rose-500/10 space-y-2";
+                fbText.innerHTML = `<strong class="text-rose-300 font-mono uppercase text-[11px] block mb-1">Revisá el enfoque</strong>${qData.feedbackErr}`;
+                nextBtn.className = "hidden";
+                fbBox.classList.remove('hidden');
+                const container = document.getElementById('quizContainer');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 400);
+            }
+        }
+
+        function nextL3Question() { currentL3Idx++; hideFeedback(); renderLevel3(); }
+
+        function buildSummaryItems() {
+            return selectedL1Ids.map(id => {
+                const item = level2Data.find(d => d.ideaId === id);
+                const sel = l2Selections[id];
+                return {
+                    title: item.ideaTitle,
+                    goalText: item.goals.find(g => g.id === sel.goalId)?.text || '',
+                    toolText: item.tools.find(t => t.id === sel.toolId)?.text || ''
+                };
+            });
+        }
+
+        function finishGame() {
+            playSound('win'); hideFeedback(); updateProgressBar();
+            const items = buildSummaryItems();
+            document.getElementById('summaryList').innerHTML = items.map((it, idx) => `<div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1"><div class="font-bold text-sky-300">${idx + 1}. ${it.title}</div><div><span class="text-slate-400 font-mono text-[10px] uppercase">Objetivo:</span> ${it.goalText}</div><div><span class="text-slate-400 font-mono text-[10px] uppercase">Herramienta:</span> ${it.toolText}</div></div>`).join('');
+            document.getElementById('victoryModal').classList.remove('hidden');
+            try { window.parent.postMessage({ station: 5, token: 'PROPUESTA', status: 'completed' }, '*'); } catch (e) {}
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#38bdf8', '#0ea5e9', '#34d399', '#e2e8f0'] });
+        }
+
+        async function copyText(text, btn, defaultHtml, successHtml) {
+            try { await navigator.clipboard.writeText(text); } catch {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            }
+            btn.innerHTML = successHtml;
+            setTimeout(() => { btn.innerHTML = defaultHtml; }, 2000);
+        }
+
+        function copySecretCode() {
+            playSound('click');
+            copyText(document.getElementById('secretCode').innerText.trim(), document.getElementById('copyCodeBtn'), `<i class="fa-regular fa-copy"></i><span>Copiar token</span>`, `<i class="fa-solid fa-check"></i><span>¡Copiado!</span>`);
+        }
+
+        function copyPrototypeSummary() {
+            playSound('click');
+            const body = buildSummaryItems().map((it, i) => `${i + 1}. ${it.title}\n   - Objetivo: ${it.goalText}\n   - Herramienta: ${it.toolText}`).join('\n\n');
+            const text = `PROYECTO TERRITORIAL BARRIO LOS AROMOS\nESTACIÓN 5: PROTOTIPO SOCIAL\nToken: PROPUESTA\n\n${body}\n\nEstrategia: Gestión participativa con comité vecinal e instituciones territoriales.`;
+            copyText(text, document.getElementById('copySummaryBtn'), `<i class="fa-solid fa-share-nodes"></i> Copiar Ficha`, `<i class="fa-solid fa-check"></i> ¡Ficha Copiada!`);
+        }
+
+        function resetGame() {
+            playSound('click'); hideFeedback();
+            currentLevel = 1; selectedL1Ids = []; l2Selections = {}; currentL3Idx = 0; l3Locked = false;
+            shuffledL1Cards = shuffle(level1Cards);
+            prepareLevel2Orders();
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('level3').classList.add('hidden');
+            document.getElementById('level2').classList.add('hidden');
+            document.getElementById('level1').classList.remove('hidden');
+            document.getElementById('stageBadge').textContent = "FASE 1/3 // Selección de Intervenciones";
+            document.getElementById('stageSubBadge').textContent = "Filtrá propuestas claras, factibles y con participación local";
+            renderLevel1();
+        }
+
+        function initStation5() {
+            try {
+                shuffledL1Cards = shuffle(level1Cards);
+                prepareLevel2Orders();
+                renderLevel1();
+            } catch (err) {
+                console.error('Init error:', err);
+                const grid = document.getElementById('postitsGrid');
+                if (grid) grid.innerHTML = '<div class="col-span-full p-4 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200 font-mono text-xs">Error al inicializar Estación 5.</div>';
+            }
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStation5);
+        else initStation5();
+    </script>
+</body>
+</html>
