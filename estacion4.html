@@ -1,719 +1,986 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estación 4: Articulación Teórica - Los Aromos</title>
-    <script src="gate.js" data-station="4"></script>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Fuentes: JetBrains Mono (técnica) + Inter (lectura) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
+        /* Fondo táctico con cuadrícula sutil y degradado radial superior */
         body {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', system-ui, sans-serif;
             background-color: #020617;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.16), transparent 65%),
+                radial-gradient(ellipse 50% 35% at 85% 15%, rgba(16, 185, 129, 0.08), transparent 60%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.28) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.28) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
             color: #e2e8f0;
             min-height: 100vh;
-            overflow-x: hidden;
         }
 
+        /* Tarjetas Glassmorphism */
         .terminal-card {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid #1e293b;
-            box-shadow: 0 0 24px rgba(56, 189, 248, 0.08);
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            box-shadow:
+                0 12px 32px -12px rgba(2, 6, 23, 0.8),
+                0 0 24px rgba(56, 189, 248, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
 
+        /* Panel de modales */
         .glass-panel {
-            background: rgba(2, 6, 23, 0.96);
-            border: 2px solid #10b981;
-            box-shadow: 0 0 50px rgba(16, 185, 129, 0.25);
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.98));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            box-shadow:
+                0 0 60px rgba(16, 185, 129, 0.18),
+                0 25px 50px -12px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(16, 185, 129, 0.2);
+            animation: modalFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
-        .animate-shake { animation: shake 0.4s ease-in-out; }
 
-        @keyframes pulse-success {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.03); }
-            100% { transform: scale(1); }
+        /* Animación de entrada para fases */
+        .stage-enter {
+            animation: stageSlideIn 0.32s ease-out forwards;
         }
-        .animate-success { animation: pulse-success 0.4s ease-in-out; }
+        @keyframes stageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Opciones de respuesta interactivas (.choice) */
+        .choice {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.875rem;
+            text-align: left;
+            padding: 1rem 1.125rem;
+            border: 1px solid rgba(71, 85, 105, 0.65);
+            border-radius: 0.875rem;
+            background: rgba(2, 6, 23, 0.72);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .choice::before {
+            content: attr(data-letter);
+            flex-shrink: 0;
+            width: 1.85rem;
+            height: 1.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(30, 41, 59, 0.9);
+            color: #94a3b8;
+            border: 1px solid rgba(71, 85, 105, 0.75);
+            transition: all 0.22s ease;
+            margin-top: 0.1rem;
+        }
+
+        .choice:hover:not(:disabled),
+        .choice:focus-visible:not(:disabled) {
+            border-color: #38bdf8;
+            background: rgba(12, 74, 110, 0.28);
+            transform: translateX(4px);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+            outline: none;
+        }
+
+        .choice:hover:not(:disabled)::before,
+        .choice:focus-visible:not(:disabled)::before {
+            background: rgba(14, 165, 233, 0.2);
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.65);
+        }
+
+        .choice.selected {
+            border-color: #34d399;
+            background: rgba(6, 78, 59, 0.45);
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+            color: #ecfdf5;
+        }
+
+        .choice.selected::before {
+            background: #10b981;
+            color: #022c22;
+            border-color: #34d399;
+        }
+
+        .choice:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .choice.correct-choice {
+            opacity: 1 !important;
+            border-color: #10b981;
+            background: rgba(6, 78, 59, 0.55);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+        }
+        .choice.correct-choice::before {
+            background: #10b981;
+            color: #022c22;
+            border-color: #6ee7b7;
+        }
+
+        .choice.wrong-choice {
+            border-color: #f43f5e;
+            background: rgba(136, 19, 55, 0.28);
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.15);
+        }
+        .choice.wrong-choice::before {
+            background: rgba(244, 63, 94, 0.25);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.6);
+        }
+
+        /* Campos de formulario */
+        .field {
+            width: 100%;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(71, 85, 105, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .field::placeholder {
+            color: #64748b;
+        }
+
+        .field:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 0 16px rgba(56, 189, 248, 0.1);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        /* Botones principales y secundarios */
+        .primary {
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            font-weight: 700;
+            font-size: 0.8125rem;
+            letter-spacing: 0.01em;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            box-shadow: 0 6px 22px rgba(14, 165, 233, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .primary:disabled {
+            background: rgba(30, 41, 59, 0.75);
+            color: #64748b;
+            border-color: rgba(51, 65, 85, 0.7);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+            border: 1px solid rgba(71, 85, 105, 0.8);
+            border-radius: 0.75rem;
+            padding: 0.625rem 0.95rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            cursor: pointer;
+        }
+
+        .secondary:hover {
+            border-color: #38bdf8;
+            color: #f8fafc;
+            background: rgba(30, 41, 59, 0.85);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+        }
+
+        /* Cuadro de feedback */
+        .feedback {
+            padding: 0.95rem 1.1rem;
+            border-radius: 0.875rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            background: rgba(8, 47, 73, 0.65);
+            color: #bae6fd;
+            border: 1px solid rgba(14, 165, 233, 0.5);
+            box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.15);
+        }
+
+        .feedback.feedback-ok {
+            background: rgba(6, 78, 59, 0.55);
+            color: #a7f3d0;
+            border-color: rgba(16, 185, 129, 0.65);
+        }
+
+        .feedback.feedback-warn {
+            background: rgba(120, 53, 15, 0.35);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        /* Tarjetas clicables de conceptos (checkboxes) */
+        .concept-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid rgba(71, 85, 105, 0.7);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .concept-card:hover {
+            border-color: #38bdf8;
+            background: rgba(12, 74, 110, 0.25);
+        }
+        .concept-card:has(input:checked) {
+            border-color: #34d399;
+            background: rgba(6, 78, 59, 0.4);
+            color: #ecfdf5;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.18);
+        }
+
+        /* Contenedor tipo visor de evidencia multimedia */
+        .evidence-viewer {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 0.875rem;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 20px rgba(56, 189, 248, 0.08);
+        }
+        .evidence-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.875rem;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6875rem;
+            color: #7dd3fc;
+            letter-spacing: 0.05em;
+        }
+
+        /* Efecto neón esmeralda para el código secreto */
+        .neon-code {
+            text-shadow: 0 0 18px rgba(16, 185, 129, 0.65), 0 0 36px rgba(16, 185, 129, 0.3);
+            box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.15), 0 0 24px rgba(16, 185, 129, 0.18);
+        }
+
+        /* Stepper visual de progreso */
+        .stepper-item {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+        .stepper-dot {
+            width: 1.35rem;
+            height: 1.35rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(71, 85, 105, 0.8);
+            color: #64748b;
+            transition: all 0.3s ease;
+        }
+        .stepper-item.active {
+            color: #38bdf8;
+        }
+        .stepper-item.active .stepper-dot {
+            background: rgba(14, 165, 233, 0.2);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+        .stepper-item.done {
+            color: #34d399;
+        }
+        .stepper-item.done .stepper-dot {
+            background: #10b981;
+            border-color: #34d399;
+            color: #022c22;
+        }
+
+        /* Línea de escaneo táctica (.scanline) visible por encima de todo */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(56, 189, 248, 0.55),
+                rgba(52, 211, 153, 0.7),
+                rgba(56, 189, 248, 0.55),
+                transparent
+            );
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.8);
+            z-index: 9999;
+            pointer-events: none;
+            animation: scan 6s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-10vh); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(105vh); opacity: 0; }
+        }
+
+        .hidden { display: none !important; }
     </style>
 </head>
-<body class="flex flex-col justify-between min-h-screen">
+<body class="flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+    <!-- Línea de escaneo táctica -->
+    <div class="scanline" aria-hidden="true"></div>
 
-    <header class="terminal-card border-b-2 border-sky-500/40 py-4 px-4 sm:px-8">
-        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-sky-950 text-sky-400 border border-sky-500/40 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl">
-                    <i class="fa-solid fa-diagram-project"></i>
+    <!-- Barra Superior (Header) -->
+    <header class="terminal-card sticky top-0 z-40 border-b border-sky-500/30 py-3.5 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="relative bg-gradient-to-br from-sky-500/20 via-slate-900 to-emerald-500/20 text-sky-400 border border-sky-400/50 w-12 h-12 rounded-xl flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.22)]">
+                    <i class="fa-solid fa-diagram-project text-lg"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse"></span>
                 </div>
                 <div>
-                    <span class="text-[10px] font-semibold tracking-widest uppercase text-sky-400/80">ST_04 • Operación Territorio FRH</span>
-                    <h1 class="text-lg sm:text-2xl font-bold text-white leading-tight">Estación 4: Articulación Teórica</h1>
+                    <span class="font-mono text-[11px] font-semibold tracking-wider text-sky-400 flex items-center gap-1.5">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                        ST_04 • OPERACIÓN TERRITORIO FRH
+                    </span>
+                    <h1 class="font-mono text-lg sm:text-xl font-bold text-white tracking-tight">Estación 4: Articulación Teórica</h1>
                 </div>
             </div>
-
-            <div class="flex items-center gap-2">
-                <a href="panel_comando.html" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-sky-500/60 text-slate-300 hover:text-sky-300 transition">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Panel
-                </a>
-                <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-sky-300 px-3 py-1.5 rounded-lg border border-sky-500/40 transition text-xs">
-                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-                    <span id="soundLabel">Sonido: ON</span>
-                </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="panel_comando.html" class="secondary">← Panel (opcional)</a>
+                <button id="sound" class="secondary" type="button">Sonido: ON</button>
+                <button id="libraryBtn" class="primary" type="button">📚 Archivo teórico</button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto w-full p-4 sm:p-6 flex-grow flex flex-col justify-center">
+    <!-- Contenido Principal -->
+    <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-grow">
 
-        <!-- Barra de progreso -->
-        <div class="terminal-card rounded-2xl p-4 mb-6">
-            <div class="flex justify-between items-center gap-2 mb-2">
-                <span id="stageBadge" class="text-[11px] font-bold uppercase tracking-wider text-sky-300 bg-sky-950/70 border border-sky-500/30 px-3 py-1 rounded-full">
-                    Fase 1: Clasificación de Límites Territoriales
+        <!-- Indicador de Progreso + Stepper de 3 Fases -->
+        <div class="terminal-card rounded-2xl p-4 sm:p-5 mb-6 space-y-3.5">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <span id="stageBadge" class="font-mono text-xs sm:text-sm text-sky-300 font-bold tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-terminal text-sky-400 text-xs"></i>
+                    Fase 1: Interpretación territorial
                 </span>
-                <span id="scoreText" class="text-xs font-bold text-slate-400">Progreso: 0%</span>
+                <span id="scoreText" class="font-mono text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">Progreso: 0%</span>
             </div>
-            <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                <div id="progressBar" class="bg-gradient-to-r from-sky-500 to-emerald-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            <div class="w-full bg-slate-950/90 border border-slate-800 h-2.5 rounded-full overflow-hidden p-[1px]">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(56,189,248,0.5)]" style="width:0%"></div>
+            </div>
+            <!-- Stepper visual -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                <div id="step1" class="stepper-item active">
+                    <span class="stepper-dot">1</span>
+                    <span class="hidden sm:inline">Interpretación</span>
+                </div>
+                <div class="flex-grow h-px bg-slate-800"></div>
+                <div id="step2" class="stepper-item">
+                    <span class="stepper-dot">2</span>
+                    <span class="hidden sm:inline">Decisiones</span>
+                </div>
+                <div class="flex-grow h-px bg-slate-800"></div>
+                <div id="step3" class="stepper-item">
+                    <span class="stepper-dot">3</span>
+                    <span class="hidden sm:inline">Informe</span>
+                </div>
             </div>
         </div>
 
-        <!-- Fase 1 -->
-        <section id="stage1" class="space-y-6">
-            <div class="terminal-card p-5 rounded-2xl space-y-2">
-                <h2 class="text-base sm:text-xl font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-layer-group text-sky-400"></i> Desafío 1: Identificación de Límites Tecnológicos
+        <!-- FASE 1 -->
+        <section id="stage1" class="space-y-5 stage-enter">
+            <div class="terminal-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-sky-400">
+                <h2 class="font-mono font-bold text-white text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-chart text-sky-400"></i>
+                    Desafío 1: Más allá de lo evidente
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Clasificá cada tarjeta según el límite territorial que opera en Barrio Los Aromos antes de avanzar al simulador.
-                </p>
-                <p class="text-[11px] text-sky-300/90 bg-sky-950/40 border border-sky-500/20 rounded-xl px-3.5 py-2.5 leading-relaxed">
-                    <strong class="uppercase">Marco de referencia (UTN FRH):</strong> enfoque sociotécnico y extensión crítica. Los sistemas técnicos no son neutros ni "resuelven solos" lo social; dependen de infraestructuras, acuerdos, saberes situados y sostenibilidad local.
-                </p>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">Examiná la evidencia territorial. Consultá las tarjetas teóricas y elegí la interpretación que mejor responda a la dimensión solicitada.</p>
             </div>
 
-            <div id="cardDeckContainer" class="terminal-card p-6 rounded-2xl space-y-6">
-                <div id="cardDeck" class="bg-slate-950 p-5 rounded-xl border border-dashed border-sky-500/40 text-center space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Tarjeta a clasificar:</span>
-                    <p id="currentCardText" class="font-bold text-white text-sm sm:text-base">Cargando...</p>
+            <div class="terminal-card rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <p id="count1" class="font-mono text-sky-400 text-xs font-bold tracking-widest uppercase bg-sky-950/60 border border-sky-500/30 px-2.5 py-1 rounded-md"></p>
+                    <span class="font-mono text-[10px] text-slate-500 uppercase tracking-widest">REGISTRO • DIAGNÓSTICO</span>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="categoriesGrid"></div>
+                <h3 id="title1" class="text-white font-bold text-lg sm:text-xl tracking-tight"></h3>
+                <p id="desc1" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 leading-relaxed"></p>
+                <p id="question1" class="text-sky-300 text-sm sm:text-[15px] font-semibold leading-relaxed pt-1"></p>
+                <div id="opts1" class="space-y-3"></div>
+                <div id="fb1" class="feedback hidden" aria-live="polite"></div>
             </div>
         </section>
 
-        <!-- Fase 2 -->
-        <section id="stage2" class="hidden space-y-6">
-            <div class="terminal-card p-5 rounded-2xl">
-                <h2 class="text-base sm:text-xl font-bold text-white mb-1 flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-sky-400"></i> Desafío 2: Simulador de Impacto en Futuros Proyectos
+        <!-- FASE 2 -->
+        <section id="stage2" class="space-y-5 hidden stage-enter">
+            <div class="terminal-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-cyan-400">
+                <h2 class="font-mono font-bold text-white text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i>
+                    Desafío 2: Laboratorio de decisiones
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Analizá cada propuesta de innovación tecnológica para Barrio Los Aromos y elegí la estrategia que mitigue sus límites.
-                </p>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">Evaluá alternativas técnicamente plausibles. Elegí la que mejor articule el criterio teórico y las condiciones del barrio.</p>
             </div>
 
-            <div id="caseStudyContainer" class="terminal-card p-6 rounded-2xl space-y-4">
-                <div class="flex items-center gap-2 text-[11px] font-bold text-sky-400 uppercase tracking-wider">
-                    <span id="caseNumberBadge" class="bg-sky-950 border border-sky-500/30 px-2.5 py-1 rounded-full">Caso 1 de 3</span>
+            <div class="terminal-card rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <p id="count2" class="font-mono text-sky-400 text-xs font-bold tracking-widest uppercase bg-sky-950/60 border border-sky-500/30 px-2.5 py-1 rounded-md"></p>
+                    <span class="font-mono text-[10px] text-slate-500 uppercase tracking-widest">SIMULACIÓN • CRITERIO</span>
                 </div>
-                <h3 id="caseTitle" class="text-lg font-bold text-white">...</h3>
-                <p id="caseDescription" class="text-xs sm:text-sm text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800">...</p>
-                <div class="space-y-3 pt-2" id="caseOptions"></div>
-            </div>
-        </section>
+                <h3 id="title2" class="text-white font-bold text-lg sm:text-xl tracking-tight"></h3>
+                <p id="desc2" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 leading-relaxed"></p>
 
-        <!-- Fase 3 -->
-        <section id="stage3" class="hidden space-y-6">
-            <div class="terminal-card p-5 rounded-2xl">
-                <h2 class="text-base sm:text-xl font-bold text-white mb-1 flex items-center gap-2">
-                    <i class="fa-solid fa-file-pen text-sky-400"></i> Desafío 3: Constructor de Informe de Reflexión
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Sintetizá las conclusiones, descargá el informe breve del grupo y recién ahí revelá el código de la estación.
-                </p>
-            </div>
-
-            <div class="terminal-card p-6 rounded-2xl space-y-6">
-                <div class="space-y-6">
-                    <!-- Pregunta 1 -->
-                    <div>
-                        <p class="block text-xs font-bold text-sky-300 uppercase mb-3">
-                            1. ¿Qué límites encuentra el desarrollo de la tecnología en Los Aromos?
-                        </p>
-                        <div id="limitOptions" class="space-y-2.5">
-                            <button type="button" data-value="incorrect1" onclick="selectReportOption('limit', 'incorrect1', this)"
-                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Se concentra sobre todo en la falta de alfabetización digital inicial, asumiendo que una vez superada la adopción el sistema se estabiliza solo.
-                            </button>
-                            <button type="button" data-value="correct" onclick="selectReportOption('limit', 'correct', this)"
-                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Combina restricciones de infraestructura y brechas de acceso con la exigencia de sostener en el tiempo su operación y mantenimiento.
-                            </button>
-                            <button type="button" data-value="incorrect2" onclick="selectReportOption('limit', 'incorrect2', this)"
-                                class="report-opt-limit w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Depende principalmente de la disponibilidad presupuestaria de arranque, ya que la estandarización técnica resuelve la mayor parte de la fricción local.
-                            </button>
-                            <div id="feedbackLimit" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
-                        </div>
+                <!-- Visor Multimedia: Video -->
+                <div id="caseVideoContainer" class="hidden evidence-viewer">
+                    <div class="evidence-header">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                            VISOR DE EVIDENCIA • VIDEO
+                        </span>
+                        <span class="text-slate-400">ALERTAS_AROMOS.MP4</span>
                     </div>
-
-                    <!-- Pregunta 2 -->
-                    <div>
-                        <p class="block text-xs font-bold text-sky-300 uppercase mb-3">
-                            2. ¿De qué manera afecta esta situación el desarrollo de futuros proyectos?
-                        </p>
-                        <div id="impactOptions" class="space-y-2.5">
-                            <button type="button" data-value="incorrect1" onclick="selectReportOption('impact', 'incorrect1', this)"
-                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Conviene priorizar soluciones estandarizadas en línea para asegurar uniformidad operativa en todo el barrio y escalar más rápido los resultados.
-                            </button>
-                            <button type="button" data-value="incorrect2" onclick="selectReportOption('impact', 'incorrect2', this)"
-                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Sugiere posponer la incorporación de componentes digitales hasta que la totalidad de la infraestructura y los equipos domésticos estén actualizados.
-                            </button>
-                            <button type="button" data-value="correct" onclick="selectReportOption('impact', 'correct', this)"
-                                class="report-opt-impact w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition">
-                                Requiere diseños adaptativos y cogestionados que articulen dispositivos digitales con canales presenciales y acuerdos de sostenimiento local.
-                            </button>
-                            <div id="feedbackImpact" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
-                        </div>
+                    <div class="p-2 bg-slate-950">
+                        <video id="caseVideo"
+                               class="w-full rounded-lg border border-slate-800"
+                               controls
+                               playsinline
+                               preload="metadata">
+                            <source src="recursos/estacion4_alertas.mp4" type="video/mp4">
+                            Tu navegador no admite la reproducción de video.
+                        </video>
                     </div>
                 </div>
 
-                <div class="space-y-3 pt-1">
-                    <button type="button" id="downloadReportBtn" onclick="downloadBriefReport()" disabled class="w-full bg-slate-900 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase">
-                        <i class="fa-solid fa-file-arrow-down"></i>
-                        <span>1. Descargar informe breve (.txt)</span>
-                    </button>
-
-                    <button type="button" id="finishReportBtn" onclick="submitReport()" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase">
-                        <span>2. Revelar Código TOKEN</span>
-                        <i class="fa-solid fa-key"></i>
-                    </button>
-
-                    <p id="reportStatusHint" class="text-[11px] text-slate-400 text-center">
-                        Seleccioná ambas respuestas correctas para habilitar la descarga del informe.
-                    </p>
+                <!-- Visor Multimedia: Imagen Asamblea -->
+                <div id="caseImageContainer" class="hidden evidence-viewer">
+                    <div class="evidence-header">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            VISOR DE EVIDENCIA • IMAGEN
+                        </span>
+                        <span class="text-slate-400">ASAMBLEA_VIRTUAL.PNG</span>
+                    </div>
+                    <div class="p-2 bg-slate-950">
+                        <img
+                            src="recursos/estacion4_asamblea_virtual.png"
+                            alt="Asamblea vecinal virtual de Los Aromos"
+                            class="w-full rounded-lg border border-slate-800"
+                        >
+                    </div>
                 </div>
+
+                <!-- Visor Multimedia: Imagen Sensores -->
+                <div id="sensorImageContainer" class="hidden evidence-viewer">
+                    <div class="evidence-header">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            VISOR DE EVIDENCIA • IMAGEN
+                        </span>
+                        <span class="text-slate-400">SENSORES_ARROYO.PNG</span>
+                    </div>
+                    <div class="p-2 bg-slate-950">
+                        <img
+                            src="recursos/estacion4_sensores_arroyo.png"
+                            alt="Sistema de sensores para monitorear el arroyo de Los Aromos"
+                            class="w-full rounded-lg border border-slate-800"
+                        >
+                    </div>
+                </div>
+
+                <p id="question2" class="text-sky-300 text-sm sm:text-[15px] font-semibold leading-relaxed pt-1"></p>
+                <div id="opts2" class="space-y-3"></div>
+                <div id="fb2" class="feedback hidden" aria-live="polite"></div>
             </div>
         </section>
 
+        <!-- FASE 3 -->
+        <section id="stage3" class="space-y-5 hidden stage-enter">
+            <div class="terminal-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-emerald-400">
+                <h2 class="font-mono font-bold text-white text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-file-shield text-emerald-400"></i>
+                    Desafío 3: Informe de articulación teórico-territorial
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">Debatan, seleccionen herramientas conceptuales y construyan una interpretación compartida. La reflexión escrita se incluirá en el informe descargable.</p>
+            </div>
+
+            <div class="terminal-card rounded-2xl p-5 sm:p-7 space-y-6">
+                <div>
+                    <label class="block font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2" for="team">Equipo (nombre o integrantes)</label>
+                    <input id="team" class="field" maxlength="140" placeholder="Nombre del equipo">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2" for="problem">1. Problemática territorial</label>
+                    <select id="problem" class="field cursor-pointer">
+                        <option value="">Seleccionar problemática</option>
+                        <option value="arroyo">Anegamientos y desigualdades territoriales</option>
+                        <option value="comunicacion">Comunicación digital y participación comunitaria</option>
+                        <option value="sensores">Monitoreo tecnológico y sostenibilidad</option>
+                    </select>
+                </div>
+
+                <fieldset>
+                    <legend class="font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2">2. Herramientas teóricas (seleccionar una o dos)</legend>
+                    <div id="conceptChecks" class="grid sm:grid-cols-2 gap-3"></div>
+                    <p id="conceptHint" class="font-mono text-[11px] text-slate-400 mt-2">Podés consultar las tarjetas cuando lo necesites.</p>
+                </fieldset>
+
+                <div>
+                    <p class="font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2">3. Interpretación fundamentada</p>
+                    <div id="interpretOptions" class="space-y-3"></div>
+                    <div id="interpretFeedback" class="feedback hidden mt-3" aria-live="polite"></div>
+                </div>
+
+                <div>
+                    <label for="reflection" class="block font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-1.5">4. Reflexión colectiva (80 a 120 palabras sugeridas)</label>
+                    <p class="text-xs text-slate-400 mb-2.5 leading-relaxed">A partir de los conceptos seleccionados, expliquen cómo interpretarían el problema, qué considerarían antes de intervenir y qué decisión debatieron como equipo.</p>
+                    <textarea id="reflection" class="field" rows="6" maxlength="1500" placeholder="Como equipo, interpretamos que..."></textarea>
+                    <p id="wordCount" class="font-mono text-[11px] text-slate-400 mt-1.5">0 palabras</p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="debate" class="block font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2">5. ¿Qué aspecto generó mayor discusión?</label>
+                        <textarea id="debate" class="field" rows="3" maxlength="200"></textarea>
+                        <p class="font-mono text-[11px] text-slate-500 mt-1">Máximo 200 caracteres</p>
+                    </div>
+                    <div>
+                        <label for="agreement" class="block font-mono text-sky-300 font-bold text-xs uppercase tracking-wider mb-2">6. ¿Cómo resolvieron las diferencias para construir un acuerdo?</label>
+                        <textarea id="agreement" class="field" rows="3" maxlength="200"></textarea>
+                        <p class="font-mono text-[11px] text-slate-500 mt-1">Máximo 200 caracteres</p>
+                    </div>
+                </div>
+
+                <!-- Panel de validación y acciones -->
+                <div class="pt-4 border-t border-slate-800 space-y-3">
+                    <div id="reportHint" class="feedback" aria-live="polite">Completá la selección conceptual, la interpretación y los campos de reflexión para habilitar la descarga.</div>
+                    <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                        <button id="download" class="primary w-full py-3.5" disabled type="button">1. Descargar informe del equipo (.txt)</button>
+                        <button id="finish" class="primary w-full py-3.5" disabled type="button">2. Revelar código TOKEN</button>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <footer class="text-center py-4 text-[11px] text-slate-500 border-t border-slate-900">
+    <!-- Footer -->
+    <footer class="font-mono text-center text-[11px] text-slate-500 border-t border-slate-800/80 py-5 mt-6 bg-slate-950/60">
         Proyecto Territorial Los Aromos • Estación 4
     </footer>
 
-    <!-- Modal de victoria -->
-    <div id="victoryModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center animate-success max-h-[90vh] overflow-y-auto">
-            <div class="w-16 h-16 bg-emerald-950 border border-emerald-500/50 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                <i class="fa-solid fa-award"></i>
+    <!-- Modal: Archivo Teórico -->
+    <div id="library" class="fixed inset-0 bg-black/90 z-50 hidden overflow-y-auto p-4" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+        <div class="glass-panel max-w-3xl mx-auto rounded-2xl p-5 sm:p-7 my-6">
+            <div class="flex justify-between items-start gap-3 pb-4 border-b border-slate-800">
+                <div>
+                    <h2 id="libraryTitle" class="font-mono text-lg sm:text-xl font-bold text-emerald-400 flex items-center gap-2">
+                        📚 Archivo de herramientas teóricas
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Síntesis didácticas para consultar durante la misión. No sustituyen los textos originales.</p>
+                </div>
+                <button id="closeLibrary" class="secondary shrink-0" type="button">Cerrar ✕</button>
             </div>
-
-            <h2 class="text-2xl font-bold text-emerald-400 mb-1 uppercase">¡Misión Validada!</h2>
-            <p class="text-xs text-slate-300 mb-4">Completaste el análisis crítico de la Estación 4: Articulación Teórica.</p>
-
-            <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-4 mb-5">
-                <span class="block text-[10px] font-semibold uppercase tracking-widest text-emerald-400/80 mb-1">Palabra Clave Secreta:</span>
-                <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 tracking-widest my-2 select-all" id="secretCode">TEORIA</div>
-                <button onclick="copySecretCode()" id="copyBtn" class="mt-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 px-4 rounded-lg transition inline-flex items-center gap-1.5">
-                    <i class="fa-regular fa-copy"></i>
-                    <span>Copiar código</span>
-                </button>
+            <!-- Visor de Presentación / Mensaje Docente -->
+            <div class="mt-5 evidence-viewer border-emerald-500/35">
+                <div class="evidence-header text-emerald-300 border-emerald-500/20">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        VISOR DE PRESENTACIÓN • MENSAJE DOCENTE
+                    </span>
+                    <span class="text-slate-400">PROFESOR_AROMOS.MP4</span>
+                </div>
+                <div class="p-2 bg-slate-950">
+                    <video id="profVideo"
+                           class="w-full rounded-xl border border-emerald-500/30"
+                           controls
+                           muted
+                           loop
+                           playsinline
+                           preload="metadata"
+                           poster="recursos/estacion4_profesor.png">
+                        <source src="recursos/estacion4_profesor.mp4" type="video/mp4">
+                        Tu navegador no admite la reproducción de video.
+                    </video>
+                </div>
             </div>
+            <div id="libraryCards" class="grid sm:grid-cols-2 gap-4 mt-5"></div>
+        </div>
+    </div>
 
-            <div class="text-left bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-xs space-y-2 mb-6 text-slate-300">
-                <h4 class="font-bold text-sky-400 border-b border-slate-800 pb-1 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clipboard-check"></i> Síntesis Reflexiva Guardada:
-                </h4>
-                <p>• <strong class="text-white">Límites:</strong> Conectividad, brechas generacionales y sostenibilidad económica.</p>
-                <p>• <strong class="text-white">Estrategia:</strong> Proyectos híbridos, participativos y adaptados a Los Aromos.</p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2">
-                <a href="panel_comando.html" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-4 rounded-xl transition text-xs uppercase text-center">
-                    Volver al Panel
-                </a>
-                <button onclick="resetGame()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 px-4 rounded-xl border border-slate-700 transition text-xs uppercase">
-                    Reiniciar
-                </button>
+    <!-- Modal: Victoria -->
+    <div id="victory" class="fixed inset-0 bg-slate-950/88 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-7 sm:p-8 max-w-md w-full text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-3xl text-emerald-400 mb-4 shadow-[0_0_24px_rgba(16,185,129,0.25)]">🏅</div>
+            <h2 class="font-mono text-2xl font-bold text-emerald-400">¡Misión validada!</h2>
+            <p class="text-sm text-slate-300 mt-3 leading-relaxed">El equipo articuló teoría, evidencias territoriales y decisiones compartidas. Guardá el informe para la revisión docente.</p>
+            <p class="font-mono text-[11px] tracking-widest uppercase text-emerald-300/90 mt-6">PALABRA CLAVE SECRETA</p>
+            <div id="secretCode" class="neon-code font-mono text-4xl tracking-[0.22em] text-emerald-400 font-bold my-3 py-3 px-4 rounded-xl bg-emerald-950/50 border border-emerald-400/50">TEORIA</div>
+            <button id="copy" class="primary w-full mt-2" type="button">Copiar código</button>
+            <div class="flex flex-wrap justify-center gap-2.5 mt-6 pt-5 border-t border-slate-800">
+                <a href="panel_comando.html" class="secondary">Volver al panel</a>
+                <button id="reset" class="secondary" type="button">Reiniciar</button>
             </div>
         </div>
     </div>
 
-    <script>
-        let audioEnabled = true;
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
+<script>
+'use strict';
+const theories=[
+{id:'silleoni',name:'Silleoni',concept:'Problemas sociales',summary:'Los problemas sociales se comprenden en relación con procesos históricos, económicos, políticos y culturales; sus manifestaciones concretas pueden afectar de manera desigual a distintos grupos.',application:'Los anegamientos no son solamente una falla hidráulica: también afectan la movilidad, el acceso a servicios y las condiciones de vida.',question:'¿Qué queda fuera del análisis si solo observamos la dimensión técnica?',source:'Silleoni (2010), Problemas sociales contemporáneos, cap. II. Verificar referencia completa con bibliografía de cátedra.'},
+{id:'gallopin',name:'Gallopín',concept:'Desarrollo sostenible',summary:'Una mirada sistémica relaciona las dimensiones social, económica y ecológica, la capacidad de adaptación y las posibilidades de sostener transformaciones a lo largo del tiempo.',application:'Un sensor útil hoy puede dejar de serlo si el barrio no dispone de repuestos, mantenimiento o capacidades para adaptarlo.',question:'¿Qué condiciones permitirían sostener y adaptar la solución?',source:'Gallopín (2003), Sostenibilidad y desarrollo sostenible: un enfoque sistémico, caps. V y VI.Verificar referencia completa con bibliografía de cátedra'},
+{id:'napoli',name:'Napoli',concept:'Compromiso social',summary:'La intervención universitaria exige considerar las problemáticas colectivas y la responsabilidad social de producir y aplicar conocimientos pertinentes, abiertos al diálogo con el territorio.',application:'Diseñar alertas para el barrio no equivale a construirlas con los vecinos y reconocer su incidencia en las decisiones.',question:'¿Quién define el problema y quién puede modificar la propuesta?',source:'Napoli (2009), Universidad y compromiso social: consideraciones introductorias, cap. I. Verificar referencia completa con bibliografía de cátedra.'},
+{id:'perusset',name:'Perusset',concept:'Diversidad cultural',summary:'Reconocer prácticas y experiencias culturales diversas implica atender también a desigualdades, prejuicios y condiciones de participación; la igualdad formal no garantiza por sí sola inclusión efectiva.',application:'La comunicación vecinal combina canales digitales, redes personales y encuentros presenciales, que no deben reducirse a una única práctica.',question:'¿Qué formas de participación y comunicación podrían quedar excluidas?',source:'Perusset (2009), Diversidad cultural y neoliberalismo en la universidad, cap. II. Verificar referencia completa con bibliografía de cátedra.'}
+];
+const phase1=[
+{
+    title: 'El arroyo y los anegamientos',
 
-        function playSound(type) {
-            if (!audioEnabled) return;
-            try {
-                if (!audioCtx) audioCtx = new AudioContext();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                const now = audioCtx.currentTime;
+    desc: 'Durante las lluvias intensas, algunas calles próximas al arroyo se anegan. Hay dificultades para trasladarse y acceder a servicios, especialmente en determinados sectores.',
 
-                if (type === 'click') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(450, now);
-                    osc.frequency.exponentialRampToValueAtTime(850, now + 0.08);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-                    osc.start(now); osc.stop(now + 0.08);
-                } else if (type === 'correct') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(523.25, now);
-                    osc.frequency.setValueAtTime(659.25, now + 0.1);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-                    osc.start(now); osc.stop(now + 0.25);
-                } else if (type === 'wrong') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(220, now);
-                    osc.frequency.setValueAtTime(160, now + 0.12);
-                    gain.gain.setValueAtTime(0.16, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-                    osc.start(now); osc.stop(now + 0.25);
-                } else if (type === 'win') {
-                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-                        const nOsc = audioCtx.createOscillator();
-                        const nGain = audioCtx.createGain();
-                        nOsc.connect(nGain); nGain.connect(audioCtx.destination);
-                        nOsc.type = 'sine';
-                        nOsc.frequency.setValueAtTime(freq, now + idx * 0.12);
-                        nGain.gain.setValueAtTime(0.16, now + idx * 0.12);
-                        nGain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
-                        nOsc.start(now + idx * 0.12); nOsc.stop(now + idx * 0.12 + 0.3);
-                    });
-                }
-            } catch (_) {}
+    q: '¿Qué enfoque permitiría comprender mejor la dimensión social de los anegamientos en Los Aromos?',
+
+    options: [
+        'Analizar la distribución territorial de los anegamientos, identificar las zonas más expuestas y establecer prioridades según la gravedad de los daños registrados.',
+
+        'Examinar cómo los anegamientos afectan las condiciones de vida de distintos grupos y relacionar sus consecuencias con desigualdades y procesos sociales más amplios.',
+
+        'Estudiar la recurrencia de los anegamientos, evaluar sus efectos sobre los servicios esenciales y establecer criterios de intervención según la vulnerabilidad territorial.'
+    ],
+
+    correct: 1,
+
+    why: 'Las tres alternativas aportan elementos relevantes. Sin embargo, desde la perspectiva de Silleoni, comprender la dimensión social requiere relacionar las manifestaciones del problema con las desigualdades y los procesos sociales que contribuyen a configurarlo.'
+},
+{
+    title: 'La comunicación digital',
+
+    desc: 'Una plataforma envía alertas comunitarias, pero parte del barrio continúa utilizando redes personales y espacios presenciales para informarse.',
+
+    q: '¿Qué perspectiva permitiría comprender mejor las diferentes prácticas de comunicación presentes en Los Aromos?',
+
+    options: [
+        'Analizar las preferencias comunicacionales de los vecinos, identificar los canales más utilizados y adaptar las estrategias de difusión según las características de cada grupo.',
+
+        'Examinar las diferencias en las competencias digitales de los habitantes y diseñar estrategias de acompañamiento que faciliten su incorporación a nuevas formas de comunicación.',
+
+        'Reconocer las prácticas comunicacionales como expresiones de experiencias socioculturales diversas y analizar cómo las desigualdades condicionan su valoración y reconocimiento.'
+    ],
+
+    correct: 2,
+
+   why: 'Las tres alternativas permiten abordar aspectos relevantes de la comunicación comunitaria. Sin embargo, desde la perspectiva de Perusset, reconocer la diversidad cultural implica considerar las prácticas socioculturales y las desigualdades que pueden condicionar su reconocimiento.'
+},
+{
+    title: 'Tecnología y continuidad',
+
+    desc: 'Una institución ofrece sensores para monitorear el arroyo. Los dispositivos funcionan correctamente, pero requieren repuestos importados difíciles de conseguir.',
+
+    q: '¿Qué criterio permitiría evaluar la propuesta desde una perspectiva sistémica del desarrollo sostenible?',
+
+    options: [
+        'Evaluar la confiabilidad del monitoreo, los costos de reposición y las posibilidades de establecer acuerdos institucionales que garanticen la continuidad operativa.',
+
+        'Analizar las relaciones entre las condiciones técnicas, sociales, económicas y ambientales, considerando la capacidad local para sostener y adaptar la solución.',
+
+        'Examinar la eficiencia de los dispositivos, su vida útil estimada y las alternativas de financiamiento necesarias para asegurar su funcionamiento futuro.'
+    ],
+
+    correct: 1,
+
+    why: 'Las tres alternativas consideran aspectos importantes para la continuidad del proyecto. Sin embargo, desde el enfoque sistémico de Gallopín, la sostenibilidad requiere analizar las interrelaciones entre distintas dimensiones y las capacidades de adaptación del sistema.'
+}
+
+];
+const phase2 = [
+
+    {
+        title: 'Proyecto 1: App de alertas comunitarias',
+
+        desc: 'El equipo propone implementar una aplicación para comunicar emergencias relacionadas con el arroyo. Sin embargo, las condiciones de conectividad y las prácticas de comunicación son diferentes entre los habitantes de Los Aromos.',
+
+        q: '¿Qué estrategia permitiría abordar mejor las condiciones de inclusión territorial identificadas?',
+
+        options: [
+            'Implementar una aplicación de bajo consumo de datos, acompañada de capacitaciones y mecanismos de asistencia para facilitar su utilización entre distintos grupos de vecinos.',
+
+            'Articular alertas digitales con canales comunitarios presenciales, considerando las prácticas comunicacionales existentes y las desigualdades que condicionan el acceso a la información.',
+
+            'Desarrollar una plataforma accesible desde diferentes dispositivos, incorporando referentes barriales que colaboren en la difusión y el acompañamiento de los usuarios.'
+        ],
+
+        correct: 1,
+
+        why: 'Las tres alternativas proponen estrategias pertinentes. Sin embargo, desde las perspectivas de Perusset y Silleoni, la inclusión territorial requiere reconocer tanto las desigualdades sociales como las diferentes prácticas de comunicación, evitando que una única solución tecnológica condicione el acceso a la información.'
+    },
+
+    {
+        title: 'Proyecto 2: Asamblea vecinal virtual',
+
+        desc: 'La universidad propone organizar una reunión virtual para discutir las intervenciones sobre el arroyo. Algunos vecinos solicitan encuentros presenciales porque consideran que allí pueden expresar mejor sus preocupaciones.',
+
+        q: '¿Qué estrategia resultaría más coherente con el compromiso social universitario?',
+
+        options: [
+            'Organizar encuentros presenciales y virtuales de trabajo donde los vecinos puedan discutir prioridades, revisar propuestas y participar en la construcción de acuerdos.',
+
+            'Desarrollar reuniones informativas presenciales con especialistas, incorporando instancias de consulta para recoger las inquietudes y necesidades de los vecinos.',
+
+            'Implementar una modalidad híbrida con mecanismos de consulta y sistematización de aportes, para que el equipo universitario pueda incorporarlos al diseño final.'
+        ],
+
+        correct: 0,
+
+        why: 'Las tres alternativas contemplan mecanismos de vinculación con la comunidad. Sin embargo, desde la perspectiva del compromiso social universitario, resulta fundamental que los actores territoriales puedan participar en la deliberación y construcción de las decisiones, y no solamente aportar información para que otros decidan.'
+    },
+
+    {
+        title: 'Proyecto 3: Sensores del arroyo',
+
+        desc: 'Una organización ofrece sensores importados de alta precisión para monitorear el nivel del arroyo. Sin embargo, su mantenimiento requiere recursos que podrían no estar disponibles en el futuro.',
+
+        q: '¿Qué alternativa permitiría abordar mejor la sostenibilidad de esta intervención?',
+
+        options: [
+            'Establecer convenios institucionales para financiar los dispositivos, garantizar asistencia técnica especializada y organizar un programa periódico de mantenimiento preventivo.',
+
+            'Implementar inicialmente los sensores disponibles, evaluar su rendimiento y desarrollar mecanismos de financiamiento que permitan sostener progresivamente su funcionamiento.',
+
+            'Evaluar dispositivos reparables localmente, articular capacidades técnicas y comunitarias y establecer acuerdos para sostener y adaptar el sistema de monitoreo.'
+        ],
+
+        correct: 2,
+
+        why: 'Las tres alternativas consideran aspectos relevantes de la continuidad operativa. Sin embargo, desde el enfoque sistémico de Gallopín, la sostenibilidad requiere integrar condiciones técnicas, económicas y sociales, considerando especialmente las capacidades de adaptación y sostenimiento local.'
+    }
+
+];
+
+const interpretations={arroyo:[{text:'Analizar la distribución de los anegamientos, las condiciones de infraestructura y los criterios técnicos necesarios para establecer prioridades de intervención.',ok:false},{text:'Examinar cómo los anegamientos afectan las condiciones de vida de distintos grupos y se relacionan con desigualdades y procesos sociales más amplios.',ok:true},{text:'Evaluar la exposición territorial a los anegamientos, sus consecuencias sobre los servicios esenciales y las capacidades institucionales para responder.',ok:false}],comunicacion:[{text:'Identificar las prácticas comunicacionales de los vecinos y adaptar los canales digitales para responder a las preferencias y necesidades de cada grupo.',ok:false},{text:'Reconocer las prácticas comunicacionales como expresiones socioculturales diversas y examinar las desigualdades que condicionan su valoración y reconocimiento.',ok:true},{text:'Analizar las diferencias en las competencias tecnológicas y desarrollar estrategias de acompañamiento que favorezcan la incorporación progresiva de nuevos usuarios.',ok:false}],sensores:[{text:'Analizar la confiabilidad del monitoreo, los recursos necesarios para su mantenimiento y las posibilidades de establecer acuerdos institucionales de continuidad.',ok:false},{text:'La instalación inicial permite posponer las decisiones de mantenimiento.',ok:false},{text:'La solución debe considerar mantenimiento, capacidades locales, adaptación y articulación social, económica y ambiental.',ok:true}]};
+let stage=1,index1=0,index2=0,selectedInterpret=-1,downloaded=false,soundOn=true;
+const $=id=>document.getElementById(id);
+const letters=['A','B','C'];
+function sound(ok){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=ok?660:220;gain.gain.setValueAtTime(.08,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);osc.start();osc.stop(ctx.currentTime+.15);osc.onended=()=>ctx.close()}catch(e){}}
+function updateStepper(){
+    for(let s=1;s<=3;s++){
+        const el=$('step'+s);
+        if(!el)continue;
+        el.classList.remove('active','done');
+        if(s<stage)el.classList.add('done');
+        else if(s===stage)el.classList.add('active');
+    }
+}
+function progress(){let n=stage===1?Math.round(index1/3*33):stage===2?33+Math.round(index2/3*33):downloaded?100:80;$('progressBar').style.width=n+'%';$('scoreText').textContent='Progreso: '+n+'%';updateStepper()}
+function renderPhase(phase){const arr=phase===1?phase1:phase2,idx=phase===1?index1:index2;if(idx>=arr.length){stage=phase+1;$('stage'+phase).classList.add('hidden');$('stage'+stage).classList.remove('hidden');$('stageBadge').innerHTML='<i class="fa-solid fa-terminal text-sky-400 text-xs"></i> '+(stage===2?'Fase 2: Laboratorio de decisiones':'Fase 3: Informe colectivo');if(stage===3)validate();else renderPhase(2);progress();return}const item=arr[idx];$('count'+phase).textContent='CASO '+(idx+1)+' DE 3';$('title'+phase).textContent=item.title;$('desc'+phase).textContent=item.desc;
+
+if (phase === 2) {
+    const sensorContainer = $('sensorImageContainer');
+
+    if (idx === 2) {
+        sensorContainer.classList.remove('hidden');
+    } else {
+        sensorContainer.classList.add('hidden');
+    }
+}
+
+if (phase === 2) {
+    const imageContainer = $('caseImageContainer');
+
+    if (idx === 1) {
+        imageContainer.classList.remove('hidden');
+    } else {
+        imageContainer.classList.add('hidden');
+    }
+}
+
+if (phase === 2) {
+    const videoContainer = $('caseVideoContainer');
+    const video = $('caseVideo');
+
+    if (idx === 0) {
+        videoContainer.classList.remove('hidden');
+        video.load();
+    } else {
+        video.pause();
+        video.currentTime = 0;
+        videoContainer.classList.add('hidden');
+    }
+}
+
+$('question'+phase).textContent=item.q;
+$('fb'+phase).classList.add('hidden');
+$('fb'+phase).classList.remove('feedback-ok','feedback-warn');
+$('opts'+phase).replaceChildren();
+item.options.forEach((text,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='choice';
+    b.setAttribute('data-letter',letters[i]||String(i+1));
+    b.textContent=text;
+    b.addEventListener('click',()=>{
+        if(i===item.correct){
+            sound(true);
+            b.classList.add('correct-choice');
+            $('fb'+phase).textContent='✓ '+item.why;
+            $('fb'+phase).classList.remove('hidden','feedback-warn');
+            $('fb'+phase).classList.add('feedback-ok');
+            $('opts'+phase).querySelectorAll('button').forEach(x=>x.disabled=true);
+            setTimeout(()=>{
+                if(phase===1)index1++;
+                else index2++;
+                renderPhase(phase);
+                progress();
+            },1250);
+        }else{
+            sound(false);
+            b.classList.add('wrong-choice');
+            $('fb'+phase).textContent='Revisá qué dimensión deja fuera esta opción. Consultá el Archivo teórico y volvé a intentarlo.';
+            $('fb'+phase).classList.remove('hidden','feedback-ok');
+            $('fb'+phase).classList.add('feedback-warn');
         }
+    });
+    $('opts'+phase).appendChild(b);
+});
+progress();
+}
 
-        function toggleSound() {
-            audioEnabled = !audioEnabled;
-            const icon = document.getElementById('soundIcon');
-            const label = document.getElementById('soundLabel');
-            if (audioEnabled) {
-                icon.className = 'fa-solid fa-volume-high';
-                label.textContent = 'Sonido: ON';
-                playSound('click');
-            } else {
-                icon.className = 'fa-solid fa-volume-xmark';
-                label.textContent = 'Sonido: OFF';
-            }
-        }
+function renderLibrary(){
+    $('libraryCards').replaceChildren();
+    theories.forEach(t=>{
+        const a=document.createElement('article');
+        a.className='terminal-card rounded-xl p-4 space-y-2 border border-slate-700/80';
+        const h=document.createElement('h3');
+        h.className='font-mono text-emerald-300 font-bold text-sm';
+        h.textContent=t.concept+' · '+t.name;
+        a.appendChild(h);
+        [['Fundamento',t.summary],['En Los Aromos',t.application],['Pregunta de análisis',t.question],['Referencia orientativa',t.source]].forEach(([label,value])=>{
+            const p=document.createElement('p');
+            p.className='text-xs text-slate-300 leading-relaxed';
+            const strong=document.createElement('strong');
+            strong.className='text-sky-300 font-semibold';
+            strong.textContent=label+': ';
+            p.append(strong,document.createTextNode(value));
+            a.appendChild(p);
+        });
+        $('libraryCards').appendChild(a);
+    });
+}
 
-        const stage1Categories = [
-            { id: 'infra', title: 'Infraestructura y Conectividad', icon: 'fa-wifi' },
-            { id: 'social', title: 'Brecha Digital y Social', icon: 'fa-users-slash' },
-            { id: 'econ', title: 'Económico y Sostenibilidad', icon: 'fa-coins' },
-            { id: 'local', title: 'Pertinencia Local vs Recetas Genéricas', icon: 'fa-earth-americas' }
-        ];
-
-        const stage1Cards = [
-            { text: 'Falta de tendido de fibra óptica y señal móvil inestable cerca del arroyo.', cat: 'infra' },
-            { text: 'Adultos mayores sin alfabetización digital para usar plataformas de trámites.', cat: 'social' },
-            { text: 'Servidores y licencias costosas que la comuna no puede mantener en el tiempo.', cat: 'econ' },
-            { text: 'Aplicar una app prediseñada de otro país que ignora cómo se comunican en el barrio.', cat: 'local' }
-        ];
-
-        const stage2Cases = [
-            {
-                title: 'Proyecto 1: App Móvil para Alertas Comunitarias',
-                desc: 'Se propone crear una App exclusiva para reportar anegamientos y emergencias en Los Aromos. Sin embargo, no todos los vecinos tienen smartphones compatibles o datos móviles.',
-                options: [
-                    {
-                        text: 'Rediseño con convenios de datos cero (zero-rating) y puntos de carga en la Sociedad de Fomento para sostener el canal digital.',
-                        correct: false
-                    },
-                    {
-                        text: 'Articular alertas digitales con referentes de manzana y señales sonoras barriales, manteniendo protocolos de aviso sin conectividad.',
-                        correct: true
-                    },
-                    {
-                        text: 'Implementar la App en su fase piloto y complementar con talleres de alfabetización digital para cerrar la brecha en el mediano plazo.',
-                        correct: false
-                    }
-                ]
-            },
-            {
-                title: 'Proyecto 2: Asamblea Vecinal 100% Virtual',
-                desc: 'Para discutir las obras del arroyo, se convoca a un plenario únicamente a través de una plataforma de videoconferencia.',
-                options: [
-                    {
-                        text: 'Sostener la videoconferencia abierta con formulario previo de consultas y grabar el encuentro para publicarlo en redes barriales.',
-                        correct: false
-                    },
-                    {
-                        text: 'Convocar a un plenario presencial en la Sociedad de Fomento con transmisión en vivo y registro de intervenciones asistidas para quienes no puedan asistir.',
-                        correct: true
-                    },
-                    {
-                        text: 'Realizar una consulta vinculante por encuesta digital segmentada por manzana para resolver la traza sin extender el debate.',
-                        correct: false
-                    }
-                ]
-            },
-            {
-                title: 'Proyecto 3: Sensores de Monitoreo del Arroyo',
-                desc: 'Una entidad propone instalar sensores digitales importados para medir el nivel del agua, pero los repuestos son muy costosos.',
-                options: [
-                    {
-                        text: 'Firmar un comodato con la entidad proveedora para instalar los equipos y delegar su reposición a futuros convenios interinstitucionales.',
-                        correct: false
-                    },
-                    {
-                        text: 'Combinar marcas de referencia y reglas de lectura comunitarias con dispositivos de bajo costo reparables en el territorio.',
-                        correct: true
-                    },
-                    {
-                        text: 'Solicitar una única partida extraordinaria para comprar dos unidades de respaldo y capacitar a un técnico externo en calibración.',
-                        correct: false
-                    }
-                ]
-            }
-        ];
-
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function shuffleContainerChildren(containerId) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            const feedbackBox = container.querySelector('[id^="feedback"]');
-            const buttons = Array.from(container.querySelectorAll('button'));
-            shuffleArray(buttons).forEach(btn => container.appendChild(btn));
-            if (feedbackBox) container.appendChild(feedbackBox);
-        }
-
-        let stage1CurrentIdx = 0;
-        let stage2CurrentCaseIdx = 0;
-        let stage2ShuffledCases = [];
-        let currentStage = 1;
-        let reportDownloaded = false;
-        let selectedLimit = { value: '', text: '' };
-        let selectedImpact = { value: '', text: '' };
-
-        function prepareStage2Cases() {
-            stage2ShuffledCases = stage2Cases.map(c => ({
-                ...c,
-                options: shuffleArray(c.options)
-            }));
-        }
-
-        function renderStage1Card() {
-            if (stage1CurrentIdx >= stage1Cards.length) {
-                transitionToStage2();
-                return;
-            }
-            document.getElementById('currentCardText').textContent = stage1Cards[stage1CurrentIdx].text;
-            const grid = document.getElementById('categoriesGrid');
-            grid.innerHTML = stage1Categories.map(cat => `
-                <button onclick="checkStage1Answer('${cat.id}')" class="p-4 rounded-xl border border-slate-700 bg-slate-950 hover:bg-sky-950/60 hover:border-sky-400 transition flex items-center gap-3 text-left group">
-                    <div class="w-10 h-10 rounded-xl bg-sky-950 text-sky-400 border border-sky-500/30 group-hover:bg-sky-500 group-hover:text-slate-950 flex items-center justify-center text-base flex-shrink-0 transition">
-                        <i class="fa-solid ${cat.icon}"></i>
-                    </div>
-                    <span class="font-bold text-xs text-slate-200 group-hover:text-white">${cat.title}</span>
-                </button>
-            `).join('');
-            updateProgressBar();
-        }
-
-        function checkStage1Answer(selectedCatId) {
-            if (selectedCatId === stage1Cards[stage1CurrentIdx].cat) {
-                playSound('correct');
-                stage1CurrentIdx++;
-                renderStage1Card();
-            } else {
-                playSound('wrong');
-                const container = document.getElementById('cardDeckContainer');
-                container.classList.add('animate-shake');
-                setTimeout(() => container.classList.remove('animate-shake'), 500);
-            }
-        }
-
-        function transitionToStage2() {
-            currentStage = 2;
-            document.getElementById('stage1').classList.add('hidden');
-            document.getElementById('stage2').classList.remove('hidden');
-            document.getElementById('stageBadge').textContent = 'Fase 2: Simulador de Impacto en Proyectos';
-            renderStage2Case();
-            updateProgressBar();
-        }
-
-        function renderStage2Case() {
-            if (stage2CurrentCaseIdx >= stage2ShuffledCases.length) {
-                transitionToStage3();
-                return;
-            }
-            const c = stage2ShuffledCases[stage2CurrentCaseIdx];
-            document.getElementById('caseNumberBadge').textContent = `Caso ${stage2CurrentCaseIdx + 1} de ${stage2ShuffledCases.length}`;
-            document.getElementById('caseTitle').textContent = c.title;
-            document.getElementById('caseDescription').textContent = c.desc;
-
-            document.getElementById('caseOptions').innerHTML = c.options.map(opt => `
-                <button onclick="checkStage2Answer(${opt.correct})" class="w-full text-left p-3.5 rounded-xl border border-slate-700 bg-slate-950 hover:bg-sky-950/60 hover:border-sky-400 text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-normal break-words transition flex items-center justify-between gap-3">
-                    <span>${opt.text}</span>
-                    <i class="fa-solid fa-chevron-right text-sky-400 flex-shrink-0"></i>
-                </button>
-            `).join('');
-            updateProgressBar();
-        }
-
-        function checkStage2Answer(isCorrect) {
-            if (isCorrect) {
-                playSound('correct');
-                stage2CurrentCaseIdx++;
-                renderStage2Case();
-            } else {
-                playSound('wrong');
-                const container = document.getElementById('caseStudyContainer');
-                container.classList.add('animate-shake');
-                setTimeout(() => container.classList.remove('animate-shake'), 500);
-            }
-        }
-
-        function transitionToStage3() {
-            currentStage = 3;
-            document.getElementById('stage2').classList.add('hidden');
-            document.getElementById('stage3').classList.remove('hidden');
-            document.getElementById('stageBadge').textContent = 'Fase 3: Constructor de Informe Reflexivo';
-            checkReportValidity();
-            updateProgressBar();
-        }
-
-        const REPORT_FEEDBACK = {
-            limit: {
-                correct: {
-                    tone: 'ok',
-                    text: 'Coherente con el enfoque sociotécnico: contempla infraestructura, acceso y sostenimiento operativo en el tiempo.'
-                },
-                incorrect1: {
-                    tone: 'warn',
-                    text: 'Revisión pendiente: el diagnóstico se queda en la capacitación inicial y no aborda qué pasa después con la red y el mantenimiento.'
-                },
-                incorrect2: {
-                    tone: 'warn',
-                    text: 'Revisión pendiente: prioriza el arranque técnico, pero deja sin resolver la continuidad territorial frente a brechas de uso.'
-                }
-            },
-            impact: {
-                correct: {
-                    tone: 'ok',
-                    text: 'Coherente con el PSTE: articula dispositivos, presencialidad y acuerdos locales sin depender de un único soporte.'
-                },
-                incorrect1: {
-                    tone: 'warn',
-                    text: 'Revisión pendiente: la estandarización remota suele ampliar exclusiones en contextos con conectividad desigual.'
-                },
-                incorrect2: {
-                    tone: 'warn',
-                    text: 'Revisión pendiente: congelar todo hasta lograr homogeneidad plena posterga respuestas situadas que el barrio ya necesita.'
-                }
-            }
-        };
-
-        function renderReportFeedback(group, value) {
-            const box = document.getElementById(group === 'limit' ? 'feedbackLimit' : 'feedbackImpact');
-            const container = document.getElementById(group === 'limit' ? 'limitOptions' : 'impactOptions');
-            const entry = REPORT_FEEDBACK[group]?.[value];
-            if (!box || !entry) return;
-
-            box.classList.remove('hidden');
-            if (entry.tone === 'ok') {
-                playSound('correct');
-                box.className = 'mt-3 p-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 text-xs leading-relaxed';
-                box.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>${entry.text}`;
-            } else {
-                playSound('wrong');
-                box.className = 'mt-3 p-3 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs leading-relaxed';
-                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${entry.text}`;
-                container?.classList.add('animate-shake');
-                setTimeout(() => container?.classList.remove('animate-shake'), 450);
-            }
-        }
-
-        function selectReportOption(group, value, btn) {
-            const selector = group === 'limit' ? '.report-opt-limit' : '.report-opt-impact';
-            document.querySelectorAll(selector).forEach(el => {
-                el.classList.remove('border-sky-400', 'bg-sky-950/60', 'text-white', 'border-emerald-500/60', 'border-amber-500/60');
-                el.classList.add('border-slate-700', 'bg-slate-950', 'text-slate-200');
-            });
-
-            btn.classList.remove('border-slate-700', 'bg-slate-950', 'text-slate-200');
-            btn.classList.add(
-                value === 'correct' ? 'border-emerald-500/60' : 'border-amber-500/60',
-                'bg-sky-950/60',
-                'text-white'
-            );
-
-            const payload = { value, text: btn.textContent.trim() };
-            if (group === 'limit') selectedLimit = payload;
-            else selectedImpact = payload;
-
-            renderReportFeedback(group, value);
-            reportDownloaded = false;
-            checkReportValidity();
-            updateProgressBar();
-        }
-
-        function checkReportValidity() {
-            const validSelections =
-                selectedLimit.value === 'correct' &&
-                selectedImpact.value === 'correct';
-
-            const dlBtn = document.getElementById('downloadReportBtn');
-            const finishBtn = document.getElementById('finishReportBtn');
-            const hint = document.getElementById('reportStatusHint');
-
-            if (validSelections) {
-                dlBtn.disabled = false;
-                dlBtn.className = 'w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase';
-            } else {
-                dlBtn.disabled = true;
-                dlBtn.className = 'w-full bg-slate-900 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase';
-            }
-
-            if (validSelections && reportDownloaded) {
-                finishBtn.disabled = false;
-                finishBtn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm uppercase';
-                hint.textContent = 'Informe descargado. Ya podés revelar el código TOKEN.';
-                hint.className = 'text-[11px] text-emerald-400 text-center';
-            } else {
-                finishBtn.disabled = true;
-                finishBtn.className = 'w-full bg-slate-800 text-slate-500 font-bold py-3 px-6 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-not-allowed text-xs sm:text-sm uppercase';
-                hint.textContent = validSelections
-                    ? 'Descargá el informe breve (.txt) para habilitar el código TOKEN.'
-                    : 'Seleccioná ambas respuestas correctas para habilitar la descarga del informe.';
-                hint.className = 'text-[11px] text-slate-400 text-center';
-            }
-        }
-
-        function downloadBriefReport() {
-            if (selectedLimit.value !== 'correct' || selectedImpact.value !== 'correct') return;
-
-            const fecha = new Date().toLocaleString('es-AR');
-            const contenido = [
-                'OPERACIÓN TERRITORIO FRH — INFORME BREVE ESTACIÓN 4',
-                `Fecha: ${fecha}`,
-                '------------------------------------------------------------',
-                '1. Límites tecnológicos en Barrio Los Aromos:',
-                `   ${selectedLimit.text}`,
-                '',
-                '2. Impacto en futuros proyectos:',
-                `   ${selectedImpact.text}`,
-                '',
-                'Marco: Enfoque sociotécnico y extensión crítica (UTN FRH).'
-            ].join('\n');
-
-            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'informe_estacion4_los_aromos.txt';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            reportDownloaded = true;
-            playSound('click');
-            checkReportValidity();
-            updateProgressBar();
-        }
-
-        function submitReport() {
-            if (!reportDownloaded) return;
-            playSound('win');
-            updateProgressBar();
-            document.getElementById('victoryModal').classList.remove('hidden');
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-            }
-        }
-
-        function updateProgressBar() {
-            const progressBar = document.getElementById('progressBar');
-            const scoreText = document.getElementById('scoreText');
-            let progressPercent = 0;
-
-            if (currentStage === 1) {
-                progressPercent = Math.round((stage1CurrentIdx / stage1Cards.length) * 33);
-            } else if (currentStage === 2) {
-                progressPercent = 33 + Math.round((stage2CurrentCaseIdx / stage2Cases.length) * 33);
-            } else if (currentStage === 3) {
-                const ok = selectedLimit.value === 'correct' && selectedImpact.value === 'correct';
-                progressPercent = ok && reportDownloaded ? 100 : 80;
-            }
-            progressBar.style.width = `${progressPercent}%`;
-            scoreText.textContent = `Progreso: ${progressPercent}%`;
-        }
-
-        function copySecretCode() {
-            playSound('click');
-            const code = document.getElementById('secretCode').innerText;
-            const btn = document.getElementById('copyBtn');
-            navigator.clipboard?.writeText(code).catch(() => {});
-            btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>¡Copiado!</span>`;
-            setTimeout(() => {
-                btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copiar código</span>`;
-            }, 2000);
-        }
-
-        function initStation4() {
-            prepareStage2Cases();
-            shuffleContainerChildren('limitOptions');
-            shuffleContainerChildren('impactOptions');
-            renderStage1Card();
-        }
-
-        function resetGame() {
-            playSound('click');
-            stage1CurrentIdx = 0;
-            stage2CurrentCaseIdx = 0;
-            currentStage = 1;
-            reportDownloaded = false;
-            selectedLimit = { value: '', text: '' };
-            selectedImpact = { value: '', text: '' };
-
-            document.getElementById('feedbackLimit')?.classList.add('hidden');
-            document.getElementById('feedbackImpact')?.classList.add('hidden');
-            document.querySelectorAll('.report-opt-limit, .report-opt-impact').forEach(el => {
-                el.classList.remove('border-sky-400', 'bg-sky-950/60', 'text-white', 'border-emerald-500/60', 'border-amber-500/60');
-                el.classList.add('border-slate-700', 'bg-slate-950', 'text-slate-200');
-            });
-
-            checkReportValidity();
-            document.getElementById('victoryModal').classList.add('hidden');
-            document.getElementById('stage3').classList.add('hidden');
-            document.getElementById('stage2').classList.add('hidden');
-            document.getElementById('stage1').classList.remove('hidden');
-            document.getElementById('stageBadge').textContent = 'Fase 1: Clasificación de Límites Territoriales';
-            initStation4();
-        }
-
-        window.onload = initStation4;
-    </script>
+function openLibrary(){$('library').classList.remove('hidden');$('closeLibrary').focus()}
+function closeLibrary(){
+    const vid=$('profVideo');
+    if(vid && !vid.paused){vid.pause()}
+    $('library').classList.add('hidden');
+    $('libraryBtn').focus();
+}
+function selectedConcepts(){return [...document.querySelectorAll('.concept:checked')].map(c=>c.value)}
+function renderInterpretations(){selectedInterpret=-1;downloaded=false;$('interpretOptions').replaceChildren();$('interpretFeedback').classList.add('hidden');$('interpretFeedback').classList.remove('feedback-ok','feedback-warn');const key=$('problem').value;if(key)interpretations[key].forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.setAttribute('data-letter',letters[i]||String(i+1));b.textContent=it.text;b.addEventListener('click',()=>{selectedInterpret=i;downloaded=false;$('interpretOptions').querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('interpretFeedback').textContent=it.ok?'Interpretación pertinente. Ahora fundamenten su elección como equipo.':'Esta interpretación prioriza una dimensión, pero deja otras sin considerar. Revisen las tarjetas y elijan la más integral.';$('interpretFeedback').classList.remove('hidden','feedback-ok','feedback-warn');$('interpretFeedback').classList.add(it.ok?'feedback-ok':'feedback-warn');sound(it.ok);validate()});$('interpretOptions').appendChild(b)});validate()}
+function wordCount(s){return s.trim()?s.trim().split(/\s+/).length:0}
+function validate(){const concepts=selectedConcepts(),key=$('problem').value,chosen=key&&selectedInterpret>=0?interpretations[key][selectedInterpret]:null;const reflection=$('reflection').value.trim();$('wordCount').textContent=wordCount(reflection)+' palabras (80 a 120 sugeridas)';const valid=Boolean($('team').value.trim()&&key&&concepts.length>=1&&concepts.length<=2&&chosen&&chosen.ok&&wordCount(reflection)>=30&&$('debate').value.trim()&&$('agreement').value.trim());$('download').disabled=!valid;$('finish').disabled=!(valid&&downloaded);$('reportHint').textContent=valid?(downloaded?'Informe descargado. Ya pueden revelar el código TOKEN.':'Todo listo. Descarguen el informe para habilitar el código TOKEN.'):'Para finalizar el desafío completen: equipo, problemática, 1 o 2 conceptos, interpretación pertinente, reflexión (mínimo 30 palabras) y registro del debate y acuerdo.';$('reportHint').classList.toggle('feedback-ok',valid);if(!valid)downloaded=false;progress();return valid}
+function downloadReport(){if(!validate())return;const problem=$('problem').selectedOptions[0].textContent,concepts=selectedConcepts().map(id=>theories.find(t=>t.id===id)),interpretation=interpretations[$('problem').value][selectedInterpret].text;const content=['OPERACIÓN TERRITORIO FRH | ESTACIÓN 4','INFORME DE ARTICULACIÓN TEÓRICO-TERRITORIAL','Fecha: '+new Date().toLocaleString('es-AR'),'Equipo: '+$('team').value.trim(),'','1. Problemática territorial:',problem,'','2. Herramientas conceptuales:',...concepts.map(c=>'- '+c.concept+' ('+c.name+')'),'','3. Interpretación fundamentada:',interpretation,'','4. Reflexión colectiva:',$('reflection').value.trim(),'','5. Aspecto debatido:',$('debate').value.trim(),'','6. Construcción del acuerdo:',$('agreement').value.trim(),'','REFERENCIAS ORIENTATIVAS:',...concepts.map(c=>'- '+c.source),'','Síntesis didácticas: consultar las lecturas originales de la cátedra.'].join('\n');const blob=new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='informe_estacion4_los_aromos.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);downloaded=true;validate();sound(true)}
+function reset(){stage=1;index1=0;index2=0;selectedInterpret=-1;downloaded=false;['team','reflection','debate','agreement'].forEach(id=>$(id).value='');$('problem').value='';document.querySelectorAll('.concept').forEach(x=>x.checked=false);$('victory').classList.add('hidden');$('stage1').classList.remove('hidden');$('stage2').classList.add('hidden');$('stage3').classList.add('hidden');$('stageBadge').innerHTML='<i class="fa-solid fa-terminal text-sky-400 text-xs"></i> Fase 1: Interpretación territorial';renderInterpretations();renderPhase(1)}
+renderLibrary();theories.forEach(t=>{const label=document.createElement('label');label.className='concept-card';const input=document.createElement('input');input.type='checkbox';input.className='concept accent-emerald-500 w-4 h-4 shrink-0';input.value=t.id;input.addEventListener('change',()=>{if(selectedConcepts().length>2){input.checked=false;$('conceptHint').textContent='Seleccioná como máximo dos conceptos.'}else $('conceptHint').textContent='Conceptos elegidos: '+selectedConcepts().length;downloaded=false;validate()});label.append(input,document.createTextNode(t.concept+' · '+t.name));$('conceptChecks').appendChild(label)});
+$('libraryBtn').addEventListener('click',openLibrary);$('closeLibrary').addEventListener('click',closeLibrary);$('library').addEventListener('click',e=>{if(e.target===$('library'))closeLibrary()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('library').classList.contains('hidden'))closeLibrary()});$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent='Sonido: '+(soundOn?'ON':'OFF')});$('problem').addEventListener('change',renderInterpretations);['team','reflection','debate','agreement'].forEach(id=>$(id).addEventListener('input',()=>{downloaded=false;validate()}));$('download').addEventListener('click',downloadReport);$('finish').addEventListener('click',()=>{if(!validate()||!downloaded)return;$('victory').classList.remove('hidden');if(typeof confetti==='function')confetti({particleCount:120,spread:80,origin:{y:.6}})});$('copy').addEventListener('click',()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText('TEORIA').then(()=>$('copy').textContent='¡Copiado!').catch(()=>$('copy').textContent='Código: TEORIA');else $('copy').textContent='Código: TEORIA'});$('reset').addEventListener('click',reset);renderPhase(1);
+</script>
 </body>
 </html>
